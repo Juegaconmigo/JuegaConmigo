@@ -108,5 +108,16 @@
       "ga": 2,
       "fecha": "2026-09-19"
     }
-  ]
+  ],
+  "resumen": {
+    "partidos": 18,
+    "victorias": 10,
+    "empates": 4,
+    "derrotas": 4,
+    "goles_a_favor": 38,
+    "goles_en_contra": 24,
+    "diferencia": 14,
+    "racha_actual": 1,
+    "mejor_racha": 3
+  }
 }
