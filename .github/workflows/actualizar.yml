@@ -1,4 +1,4 @@
-name: Actualizar Rayo Zuliano
+name: Copiar Rayo Zuliano desde ProClubsHead + EA
 on:
   schedule:
     - cron: "*/30 * * * *"
@@ -6,21 +6,23 @@ on:
 permissions:
   contents: write
 jobs:
-  actualizar:
+  copiar:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Instalar puente EA
-        run: pip install fc-clubs-api
-      - name: Actualizar
-        run: python actualizar.py
+      - name: Instalar dependencias
+        run: pip install requests fc-clubs-api
+      - name: 1 Copiar desde ProClubsHead
+        run: python copiar_proclubshead.py || echo "ProClubsHead bloqueo / fallo, sigo con EA"
+      - name: 2 Respaldo EA directo
+        run: python actualizar.py || echo "EA fallo, quedan datos copiados"
       - name: Guardar cambios
         run: |
           git config user.name "rayo-zuliano-bot"
           git config user.email "bot@rayozuliano.fc27"
           git add historico.json club.json
-          git diff --cached --quiet || git commit -m "Actualizar historico FC 27"
+          git diff --cached --quiet || git commit -m "Copiar datos ProClubsHead + EA"
           git push
