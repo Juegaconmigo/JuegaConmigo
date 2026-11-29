@@ -1,0 +1,25 @@
+{
+  "nombre": "Rayo Zuliano",
+  "nombre_ea": "Rayo Zulian0",
+  "clubId": "1329369",
+  "platform": "common-gen5",
+  "escudo": "https://eaassets-a.akamaihd.net/battlelog/prod/emblem/256/99130102.png",
+  "crestAssetId": "99130102",
+  "division": "6",
+  "bestDivision": "1",
+  "currentDivision": "6",
+  "skill_rating": 1865,
+  "reputacion": "Up and Coming",
+  "estadio": "El Saladillo",
+  "region": "South America",
+  "resumen_real_ea": {
+    "partidos": 188,
+    "victorias": 93,
+    "empates": 20,
+    "derrotas": 75,
+    "goles_a_favor": 461,
+    "goles_en_contra": 413,
+    "diferencia": 48
+  },
+  "plantilla_ea": []
+}
