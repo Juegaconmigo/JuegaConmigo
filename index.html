@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rayo Zuliano | FC 27 Pro Clubs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#060a12;--surface:#0c1424;--line:rgba(148,180,255,.18);--text:#f4f7ff;--muted:#aab8d4;--yellow:#ffd400;--blue:#2f7cff;--blue-2:#00c2ff;--green:#2fd47a;--red:#ff4b5e;--gray:#9aa7bd}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:'Barlow',system-ui,sans-serif}
+a{color:inherit;text-decoration:none}.font-display{font-family:'Archivo Black','Barlow Condensed',sans-serif}.font-cond{font-family:'Barlow Condensed',sans-serif}
+.wrap{max-width:1280px;margin:auto;padding:0 16px}.grass{background:radial-gradient(ellipse 70% 45% at 50% 0%,rgba(0,194,255,.22),transparent 62%),linear-gradient(180deg,#071322 0%,#071c25 34%,#07231a 100%)}
+.text-outline{color:transparent;-webkit-text-stroke:2px rgba(255,212,0,.92)}
+header{position:sticky;top:0;z-index:30;border-bottom:1px solid var(--line);background:#070d1acc;backdrop-filter:blur(12px)}
+.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:12px 0}
+.badge{display:inline-block;border-radius:999px;padding:5px 12px;font-size:12px;font-weight:700}.badge-y{background:var(--yellow);color:#07101f}
+h1{font-size:clamp(3.4rem,11vw,8.2rem);line-height:.82;margin:12px 0 0}.btn{display:inline-block;border-radius:999px;padding:12px 20px;font-weight:700}.btn-y{background:var(--yellow);color:#07101f}.btn-ghost{border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.05)}
+.grid4{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}@media(min-width:1024px){.grid4{grid-template-columns:repeat(4,1fr)}}
+.card{border:1px solid var(--line);background:var(--surface);border-radius:24px;padding:20px}.card:hover{transform:translateY(-4px);border-color:rgba(255,212,0,.55)}
+.big{font-size:clamp(2.6rem,7vw,4.4rem);line-height:1;color:var(--yellow)}
+table{width:100%;border-collapse:collapse;text-align:left}th,td{padding:14px 18px;border-top:1px solid rgba(255,255,255,.06)}th{font-size:12px;letter-spacing:.15em;color:var(--muted)}
+input,select{color:var(--text);background:#0000004d;border:1px solid rgba(255,255,255,.15);border-radius:12px;padding:12px;width:100%}
+.marquee{overflow:hidden;white-space:nowrap;border-top:1px solid rgba(255,255,255,.1);border-bottom:1px solid rgba(255,255,255,.1);background:rgba(0,0,0,.45);padding:10px 0}.marquee div{display:inline-block;animation:m 32s linear infinite}@keyframes m{to{transform:translateX(-50%)}}
+.crest{max-width:320px;margin:auto;border:2px solid var(--yellow);border-radius:32px;background:linear-gradient(180deg,#122a66,#0a1b43,#050d22);padding:28px 24px 24px;text-align:center;box-shadow:0 25px 70px rgba(0,0,0,.55)}
+.crest img{width:168px;height:210px;object-fit:contain;filter:drop-shadow(0 0 18px rgba(255,212,0,.35))}
+.hero{display:grid;gap:32px;align-items:center;padding:32px 0 40px}@media(min-width:1024px){.hero{grid-template-columns:1.35fr .65fr}}
+.mini{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}.mini div{flex:1;min-width:132px;border:1px solid rgba(255,255,255,.15);background:rgba(0,0,0,.25);border-radius:16px;padding:12px 16px}
+footer{border-top:1px solid var(--line);padding:28px 0;text-align:center;color:var(--muted)}
+.match{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;padding:16px 20px}@media(min-width:640px){.match{grid-template-columns:1fr 110px 90px 110px}}
+.pill{border-radius:999px;padding:4px 10px;font-size:12px;font-weight:900}.win{background:rgba(47,212,122,.15);color:var(--green)}.draw{background:rgba(255,255,255,.1);color:var(--gray)}.loss{background:rgba(255,75,94,.15);color:var(--red)}
+</style>
+</head>
+<body>
+<header><div class="wrap top"><a href="#inicio" style="display:flex;align-items:center;gap:12px"><span style="display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--yellow);color:#07101f;font-size:22px">⚡</span><span style="line-height:1"><b class="font-display" style="display:block">RAYO ZULIANO</b><small class="font-cond" style="color:var(--yellow);letter-spacing:.25em">FC 27 • PRO CLUBS</small></span></a><nav style="display:flex;gap:4px;font-weight:600;font-size:13px"><a class="badge" href="#resumen">Resumen</a><a class="badge" href="#historico">Histórico</a><a class="badge" href="#plantilla">Plantilla</a><a class="badge badge-y" href="#top">Top jugadores</a></nav></div></header>
+<main id="inicio">
+<section class="grass"><div class="wrap"><div style="padding-top:28px"><span class="badge" style="border:1px solid rgba(255,255,255,.2);background:rgba(0,0,0,.3)">● EN VIVO • TEMPORADA FC 27</span> <span class="badge badge-y">MODO PRO CLUBS</span> <span class="badge" style="border:1px solid var(--blue);color:var(--blue-2)" id="estado">CARGANDO HISTÓRICO…</span></div>
+<div class="hero"><div><p class="font-cond" style="color:var(--blue-2);letter-spacing:.35em;font-weight:700">EL RAYO QUE NO SE APAGA</p><h1 class="font-display">RAYO<br><span class="text-outline">ZULIANO</span></h1><p style="max-width:620px;font-size:20px;color:rgba(255,255,255,.85)">Fútbol de barrio, presión alta y pegada. Este es el centro de mando del club: cada partido suma, cada gol queda, y la historia no se borra.</p><div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:22px"><a class="btn btn-y" href="#historico">Ver historial →</a><a class="btn btn-ghost" href="#plantilla">Ver plantilla</a></div><div class="mini"><div><small style="color:var(--muted)">DIVISIÓN</small><p class="font-display" style="margin:4px 0 0">Élite 2</p></div><div><small style="color:var(--muted)">SKILL RATING</small><p class="font-display" style="margin:4px 0 0">2.148</p></div><div><small style="color:var(--muted)">REPUTACIÓN</small><p class="font-display" style="margin:4px 0 0">Leyenda local</p></div></div></div>
+<div class="crest"><p class="font-cond" style="color:var(--yellow);letter-spacing:.3em;font-size:12px;font-weight:700">EST. • MARACAIBO</p><img id="escudo" alt="Escudo de Rayo Zuliano"><p class="font-display" style="font-size:24px;margin:10px 0 0">RAYO ZULIANO</p><p style="font-size:12px;letter-spacing:.25em;color:rgba(255,255,255,.6)">FC 27 • PRO CLUBS</p><div style="display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid rgba(255,255,255,.15);margin-top:16px;padding-top:12px"><div><b class="font-display" id="c-partidos">—</b><br><small>PARTIDOS</small></div><div><b class="font-display">92</b><br><small>MEJOR RATING</small></div><div><b class="font-display" id="c-dif">—</b><br><small>DIFERENCIA</small></div></div></div></div></div></section>
+<div class="marquee"><div><span style="padding-right:32px">VICTORIA 4–1 • EMPATE 2–2 • RACHA ACTUAL: 3 TRIUNFOS • 35 GOLES A FAVOR • EL RAYO NO SE APAGA • </span><span style="padding-right:32px">VICTORIA 4–1 • EMPATE 2–2 • RACHA ACTUAL: 3 TRIUNFOS • 35 GOLES A FAVOR • EL RAYO NO SE APAGA • </span></div></div>
+<section id="resumen" class="wrap" style="padding:44px 0"><p class="font-cond" style="color:var(--yellow);letter-spacing:.3em;font-weight:700">01 / EL PULSO DEL CLUB</p><h2 class="font-display" style="font-size:clamp(2rem,6vw,3.4rem);margin:8px 0">RESUMEN EN VIVO</h2><div class="grid4" id="resumen-cards"></div><div class="grid4" id="resumen-cards2" style="margin-top:12px"></div></section>
+<section id="historico" style="border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:#090f1e"><div class="wrap" style="padding:44px 0"><p class="font-cond" style="color:var(--yellow);letter-spacing:.3em;font-weight:700">02 / NADA SE BORRA</p><h2 class="font-display" style="font-size:clamp(2rem,6vw,3.4rem);margin:8px 0">HISTÓRICO ACUMULADO</h2><p style="color:var(--muted);max-width:720px">Cada partido nuevo se suma al historial y nunca se borra.</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin:20px 0"><button class="badge badge-y" onclick="filtrar('Todos')">Todos</button><button class="badge" style="border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.05)" onclick="filtrar('V')">Victorias</button><button class="badge" style="border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.05)" onclick="filtrar('E')">Empates</button><button class="badge" style="border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.05)" onclick="filtrar('D')">Derrotas</button><span id="conteo" style="margin-left:auto;align-self:center;color:var(--muted)"></span></div><div id="partidos" style="border:1px solid var(--line);border-radius:24px;overflow:hidden"></div></div></section>
+<section id="plantilla" class="wrap" style="padding:44px 0"><p class="font-cond" style="color:var(--yellow);letter-spacing:.3em;font-weight:700">03 / LOS QUE SALEN A LA CANCHA</p><h2 class="font-display" style="font-size:clamp(2rem,6vw,3.4rem);margin:8px 0">PLANTILLA</h2><input id="buscar" placeholder="Buscar por nombre, ej.: Rayo_01" oninput="renderPlantilla()"><div style="overflow-x:auto;border:1px solid var(--line);border-radius:24px;margin-top:16px"><table><thead><tr><th>JUGADOR</th><th>POS</th><th>GOLES</th><th>ASIST.</th><th>RATING</th><th>PARTIDOS</th></tr></thead><tbody id="plantilla-body"></tbody></table></div></section>
+<section id="top" style="border-top:1px solid var(--line);background:#090f1e"><div class="wrap" style="padding:44px 0"><p class="font-cond" style="color:var(--yellow);letter-spacing:.3em;font-weight:700">04 / LOS QUE MARCAN LA DIFERENCIA</p><h2 class="font-display" style="font-size:clamp(2rem,6vw,3.4rem);margin:8px 0">TOP JUGADORES</h2><div class="grid4" id="tops" style="grid-template-columns:repeat(3,1fr)"></div></div></section>
+</main>
+<footer><b class="font-display">RAYO ZULIANO</b><p>Datos públicos de EA Sports FC 27 Pro Clubs. Actualización automática cada 30 minutos. El histórico se acumula y nunca se borra.</p><p>EL RAYO NO SE APAGA</p></footer>
+<script>
+let partidos=[], filtro='Todos';
+const plantilla=[{nombre:"Rayo_01",pos:"DEL",goles:21,asistencias:7,rating:92,partidos:18,dorsal:9},{nombre:"Rayo_02",pos:"MCO",goles:9,asistencias:16,rating:90,partidos:18,dorsal:10},{nombre:"Rayo_03",pos:"EXT",goles:14,asistencias:11,rating:89,partidos:17,dorsal:7},{nombre:"Rayo_04",pos:"MCD",goles:4,asistencias:9,rating:87,partidos:18,dorsal:5},{nombre:"Rayo_05",pos:"DEL",goles:11,asistencias:5,rating:86,partidos:15,dorsal:11},{nombre:"Rayo_06",pos:"LTD",goles:3,asistencias:8,rating:84,partidos:17,dorsal:2},{nombre:"Rayo_07",pos:"DFC",goles:2,asistencias:2,rating:83,partidos:18,dorsal:4},{nombre:"Rayo_08",pos:"POR",goles:0,asistencias:1,rating:88,partidos:18,dorsal:1}];
+const res=p=>p.gf>p.ga?'V':p.gf===p.ga?'E':'D';
+function filtrar(f){filtro=f;renderPartidos()}
+function renderPartidos(){const list=partidos.filter(p=>filtro==='Todos'||res(p)===filtro).sort((a,b)=>b.fecha.localeCompare(a.fecha));document.getElementById('conteo').textContent=list.length+' partidos en esta vista';document.getElementById('partidos').innerHTML=list.map(p=>{const r=res(p);return `<article class="match"><div><small style="color:var(--muted)">RAYO ZULIANO vs.</small><p class="font-display" style="margin:2px 0 0">${p.rival}</p><small style="color:var(--muted)">${p.fecha.split('-').reverse().join('/')}</small></div><b class="font-display" style="font-size:22px;color:var(--yellow)">${p.gf} – ${p.ga}</b><span class="pill ${r==='V'?'win':r==='E'?'draw':'loss'}">${r==='V'?'VICTORIA':r==='E'?'EMPATE':'DERROTA'}</span><span></span></article>`}).join('')||'<p style="padding:24px;text-align:center;color:var(--muted)">Todavía no hay partidos con ese resultado.</p>'}
+function renderPlantilla(){const q=(document.getElementById('buscar').value||'').toLowerCase();const list=plantilla.filter(p=>p.nombre.toLowerCase().includes(q)).sort((a,b)=>b.goles-a.goles);document.getElementById('plantilla-body').innerHTML=list.map(p=>`<tr><td><b>${p.nombre}</b><br><small style="color:var(--muted)">Rayo Zuliano • FC 27</small></td><td>${p.pos}</td><td style="color:var(--yellow)" class="font-display">${p.goles}</td><td>${p.asistencias}</td><td style="color:var(--blue-2)" class="font-display">${p.rating}</td><td>${p.partidos}</td></tr>`).join('')}
+async function cargar(){
+  let club={}; let hist={partidos:[]};
+  try{
+    const r1=await fetch('club.json'); club=await r1.json();
+    const r2=await fetch('historico.json'); hist=await r2.json();
+    document.getElementById('escudo').src=club.escudo||'';
+    partidos=hist.partidos||[];
+    document.getElementById('estado').textContent='DATOS REALES EA - CLUB 1329369';
+  }catch(e){
+    document.getElementById('estado').textContent='NO SE PUDO LEER club.json / historico.json - REVISAR QUE ESTEN SUBIDOS';
+    partidos=[];
+  }
+  let resumenReal = hist.resumen || club.resumen_real_ea || null;
+  if(!resumenReal || resumenReal.partidos==null){
+    resumenReal={partidos:partidos.length, victorias:partidos.filter(p=>res(p)==='V').length, empates:partidos.filter(p=>res(p)==='E').length, derrotas:partidos.filter(p=>res(p)==='D').length, goles_a_favor:partidos.reduce((a,p)=>a+p.gf,0), goles_en_contra:partidos.reduce((a,p)=>a+p.ga,0)};
+    resumenReal.diferencia=resumenReal.goles_a_favor-resumenReal.goles_en_contra;
+  }
+  const wins=resumenReal.victorias||0;
+  const draws=resumenReal.empates||0;
+  const gf=resumenReal.goles_a_favor!=null?resumenReal.goles_a_favor:(resumenReal.goals||0);
+  const ga=resumenReal.goles_en_contra!=null?resumenReal.goles_en_contra:(resumenReal.goalsAgainst||0);
+  const totalPartidos=resumenReal.partidos!=null?resumenReal.partidos:partidos.length;
+  document.getElementById('c-partidos').textContent=totalPartidos;
+  document.getElementById('c-dif').textContent=(gf-ga>=0?'+':'')+(gf-ga);
+  document.getElementById('resumen-cards').innerHTML=[['Partidos',totalPartidos,'Historial acumulado'],['Victorias',wins,Math.round(totalPartidos?wins/totalPartidos*100:0)+'% de triunfos'],['Goles a favor',gf,'Pegada del Rayo'],['Derrotas',(resumenReal.derrotas||0),'Historial real EA']].map(c=>`<article class="card"><small style="color:var(--muted)">${c[0].toUpperCase()}</small><p class="font-display big">${c[1]}</p><p style="color:var(--muted)">${c[2]}</p></article>`).join('');
+  document.getElementById('resumen-cards2').innerHTML=[['Empates',String(draws)],['Goles en contra',String(ga)],['Diferencia',(gf-ga>=0?'+':'')+(gf-ga)],['Division',String(club.currentDivision||club.division||'6')]].map(c=>`<div class="card"><small style="color:var(--muted)">${c[0].toUpperCase()}</small><p class="font-display" style="font-size:28px">${c[1]}</p></div>`).join('');
+  renderPartidos(); renderPlantilla();
+}
+cargar();
+</script>
+</body>
+</html>
