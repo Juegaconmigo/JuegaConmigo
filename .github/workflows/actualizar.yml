@@ -1,33 +1,23 @@
 name: Actualizar Rayo Zuliano
-
 on:
   schedule:
-    # Cada 30 minutos
     - cron: "*/30 * * * *"
   workflow_dispatch:
-
 permissions:
   contents: write
-
 jobs:
   actualizar:
     runs-on: ubuntu-latest
     steps:
-      - name: Clonar repo
-        uses: actions/checkout@v4
-
-      - name: Instalar Python
-        uses: actions/setup-python@v5
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-
-      - name: Instalar libreria EA FC27
+      - name: Instalar puente EA
         run: pip install fc-clubs-api
-
-      - name: Actualizar historico
+      - name: Actualizar
         run: python actualizar.py
-
-      - name: Guardar cambios si los hay
+      - name: Guardar cambios
         run: |
           git config user.name "rayo-zuliano-bot"
           git config user.email "bot@rayozuliano.fc27"
