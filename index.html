@@ -87,6 +87,8 @@ main{position:relative;max-width:48rem;margin:0 auto;padding:24px 16px 64px;disp
 body.pad-full{overflow:hidden}
 body.pad-full #touchArea{position:fixed;inset:0;z-index:80;background:#070512;margin:0;border:0;border-radius:0;padding:14px;padding-top:calc(10px + env(safe-area-inset-top));overflow:auto;display:block!important}
 body.pad-full .pad-grid{gap:16px;min-height:calc(100dvh - 110px)}
+.pad-full-btn{touch-action:auto!important;pointer-events:auto!important}
+#touchArea .pad-topbar{pointer-events:auto}
 body.pad-full .touch-stick,body.pad-full .touch-stick-r{width:118px;height:118px}
 body.pad-full .abxy-btn{width:56px;height:56px;font-size:14px}
 @media (orientation:landscape) and (max-width:900px){
@@ -146,54 +148,51 @@ body.pad-full .abxy-btn{width:56px;height:56px;font-size:14px}
       <button id="keyMapToggle" onclick="toggleKeyMap()" class="tab-btn">Teclas en PC</button>
     </div>
   </div>
-  <p id="gamepadStatus" style="font-size:14px;color:rgba(255,255,255,.65);margin:4px 0 0">Teclado listo</p>
-  <div style="margin-top:16px;display:grid;grid-template-columns:repeat(3,1fr);gap:12px;align-items:center">
-    <div style="background:rgba(0,0,0,.3);border-radius:16px;padding:12px;text-align:center">
-      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:4px;width:74px;margin:0 auto">
-        <span></span><span id="dpadUp" style="height:24px;border-radius:6px;background:rgba(255,255,255,.1)"></span><span></span>
-        <span id="dpadLeft" style="height:24px;border-radius:6px;background:rgba(255,255,255,.1)"></span><span style="height:24px;border-radius:6px;background:rgba(255,255,255,.15)"></span><span id="dpadRight" style="height:24px;border-radius:6px;background:rgba(255,255,255,.1)"></span>
-        <span></span><span id="dpadDown" style="height:24px;border-radius:6px;background:rgba(255,255,255,.1)"></span><span></span>
+  <p id="gamepadStatus" style="font-size:14px;color:rgba(255,255,255,.65);margin:4px 0 0">Mando listo</p>
+  <div style="margin-top:16px;display:flex;flex-direction:column;gap:12px">
+    <div style="display:flex;gap:6px">
+      <span id="ltVis" style="flex:1;text-align:center;font-size:11px;font-weight:700;border-radius:8px;padding:6px;background:rgba(255,255,255,.1)">LT</span>
+      <span id="lbVis" style="flex:1;text-align:center;font-size:11px;font-weight:700;border-radius:8px;padding:6px;background:rgba(255,255,255,.1)">LB</span>
+      <span id="rbVis" style="flex:1;text-align:center;font-size:11px;font-weight:700;border-radius:8px;padding:6px;background:rgba(255,255,255,.1)">RB</span>
+      <span id="rtVis" style="flex:1;text-align:center;font-size:11px;font-weight:700;border-radius:8px;padding:6px;background:rgba(255,255,255,.1)">RT</span>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;align-items:center">
+      <div style="background:rgba(0,0,0,.3);border-radius:16px;padding:12px;text-align:center">
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:4px;width:74px;margin:0 auto">
+          <span></span><span id="dpadUp" style="height:24px;border-radius:6px;background:rgba(255,255,255,.1)"></span><span></span>
+          <span id="dpadLeft" style="height:24px;border-radius:6px;background:rgba(255,255,255,.1)"></span><span style="height:24px;border-radius:6px;background:rgba(255,255,255,.15)"></span><span id="dpadRight" style="height:24px;border-radius:6px;background:rgba(255,255,255,.1)"></span>
+          <span></span><span id="dpadDown" style="height:24px;border-radius:6px;background:rgba(255,255,255,.1)"></span><span></span>
+        </div>
+        <div style="font-size:10px;opacity:.6;margin-top:6px">Cruceta</div>
+      </div>
+      <div style="background:rgba(0,0,0,.3);border-radius:16px;padding:12px">
+        <div class="stick-base"><span id="stickDot" class="stick-dot" style="left:calc(50% - 10px);top:calc(50% - 10px)"></span></div>
+        <div style="font-size:10px;opacity:.6;margin-top:6px;text-align:center">Stick izq.</div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <div style="position:relative;height:86px">
+          <span id="btnYVis" style="position:absolute;left:50%;transform:translateX(-50%);top:0;width:40px;height:40px;border-radius:999px;display:grid;place-items:center;font-size:12px;font-weight:700;background:rgba(255,255,255,.1)">Y</span>
+          <span id="btnXVis" style="position:absolute;left:0;top:32px;width:40px;height:40px;border-radius:999px;display:grid;place-items:center;font-size:12px;font-weight:700;background:rgba(255,255,255,.1)">X</span>
+          <span id="btnBVis" style="position:absolute;right:0;top:32px;width:40px;height:40px;border-radius:999px;display:grid;place-items:center;font-size:12px;font-weight:700;background:rgba(255,255,255,.1)">B</span>
+          <span id="btnAVis" style="position:absolute;left:50%;transform:translateX(-50%);bottom:0;width:40px;height:40px;border-radius:999px;display:grid;place-items:center;font-size:12px;font-weight:700;background:rgba(255,255,255,.1)">A</span>
+        </div>
       </div>
     </div>
-    <div style="background:rgba(0,0,0,.3);border-radius:16px;padding:12px">
-      <div class="stick-base"><span id="stickDot" class="stick-dot" style="left:calc(50% - 10px);top:calc(50% - 10px)"></span></div>
-    </div>
-    <div style="display:flex;flex-direction:column;gap:8px">
-      <div style="display:flex;justify-content:space-between;gap:4px"><span id="lbVis" style="flex:1;text-align:center;font-size:11px;font-weight:700;border-radius:8px;padding:6px;background:rgba(255,255,255,.1)">LB</span><span id="rbVis" style="flex:1;text-align:center;font-size:11px;font-weight:700;border-radius:8px;padding:6px;background:rgba(255,255,255,.1)">RB</span></div>
-      <div style="position:relative;height:86px">
-        <span id="btnYVis" style="position:absolute;left:50%;transform:translateX(-50%);top:0;width:40px;height:40px;border-radius:999px;display:grid;place-items:center;font-size:12px;font-weight:700;background:rgba(255,255,255,.1)">Y</span>
-        <span id="btnXVis" style="position:absolute;left:0;top:32px;width:40px;height:40px;border-radius:999px;display:grid;place-items:center;font-size:12px;font-weight:700;background:rgba(255,255,255,.1)">X</span>
-        <span id="btnBVis" style="position:absolute;right:0;top:32px;width:40px;height:40px;border-radius:999px;display:grid;place-items:center;font-size:12px;font-weight:700;background:rgba(255,255,255,.1)">B</span>
-        <span id="btnAVis" style="position:absolute;left:50%;transform:translateX(-50%);bottom:0;width:40px;height:40px;border-radius:999px;display:grid;place-items:center;font-size:12px;font-weight:700;background:rgba(255,255,255,.1)">A</span>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:center">
+      <div style="background:rgba(0,0,0,.3);border-radius:16px;padding:12px">
+        <div class="stick-base"><span id="stickDotR" class="stick-dot" style="left:calc(50% - 10px);top:calc(50% - 10px);background:linear-gradient(135deg,#f472b6,#8b5cf6)"></span></div>
+        <div style="font-size:10px;opacity:.6;margin-top:6px;text-align:center">Stick der.</div>
       </div>
-    </div>
-  </div>
-  <div style="margin-top:16px">
-    <p style="font-size:12px;color:rgba(255,255,255,.5);display:flex;align-items:center;gap:4px;margin:0">Teclas</p>
-    <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">
-      <span class="key" data-key="KeyW" style="width:36px;height:36px;border-radius:8px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.05);display:grid;place-items:center;font-weight:700;font-size:14px">W</span>
-      <span class="key" data-key="KeyA" style="width:36px;height:36px;border-radius:8px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.05);display:grid;place-items:center;font-weight:700;font-size:14px">A</span>
-      <span class="key" data-key="KeyS" style="width:36px;height:36px;border-radius:8px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.05);display:grid;place-items:center;font-weight:700;font-size:14px">S</span>
-      <span class="key" data-key="KeyD" style="width:36px;height:36px;border-radius:8px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.05);display:grid;place-items:center;font-weight:700;font-size:14px">D</span>
-      <span class="key" data-key="ArrowUp" style="width:36px;height:36px;border-radius:8px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.05);display:grid;place-items:center;font-size:14px">↑</span>
-      <span class="key" data-key="ArrowLeft" style="width:36px;height:36px;border-radius:8px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.05);display:grid;place-items:center;font-size:14px">←</span>
-      <span class="key" data-key="ArrowDown" style="width:36px;height:36px;border-radius:8px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.05);display:grid;place-items:center;font-size:14px">↓</span>
-      <span class="key" data-key="ArrowRight" style="width:36px;height:36px;border-radius:8px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.05);display:grid;place-items:center;font-size:14px">→</span>
-    </div>
-    <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">
-      <span class="key" data-key="Space" style="padding:0 10px;height:32px;border-radius:8px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.05);display:grid;place-items:center;font-size:11px;font-weight:700">ESPACIO</span>
-      <span class="key" data-key="ShiftLeft" style="padding:0 10px;height:32px;border-radius:8px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.05);display:grid;place-items:center;font-size:11px;font-weight:700">SHIFT</span>
-      <span class="key" data-key="KeyE" style="padding:0 10px;height:32px;border-radius:8px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.05);display:grid;place-items:center;font-size:11px;font-weight:700">E</span>
-      <span class="key" data-key="KeyQ" style="padding:0 10px;height:32px;border-radius:8px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.05);display:grid;place-items:center;font-size:11px;font-weight:700">Q</span>
-      <span class="key" data-key="KeyJ" style="padding:0 10px;height:32px;border-radius:8px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.05);display:grid;place-items:center;font-size:11px;font-weight:700">J</span>
-      <span class="key" data-key="KeyK" style="padding:0 10px;height:32px;border-radius:8px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.05);display:grid;place-items:center;font-size:11px;font-weight:700">K</span>
-      <span class="key" data-key="Enter" style="padding:0 10px;height:32px;border-radius:8px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.05);display:grid;place-items:center;font-size:11px;font-weight:700">ENTER</span>
+      <div style="display:flex;gap:6px">
+        <span id="backVis" style="flex:1;text-align:center;font-size:11px;font-weight:700;border-radius:8px;padding:8px;background:rgba(255,255,255,.1)">BACK</span>
+        <span id="startVis" style="flex:1;text-align:center;font-size:11px;font-weight:700;border-radius:8px;padding:8px;background:rgba(255,255,255,.1)">START</span>
+      </div>
     </div>
   </div>
   <div id="touchArea" class="hidden pad-no-select" style="margin-top:20px;border-top:1px solid rgba(255,255,255,.1);padding-top:16px">
     <div class="pad-topbar">
       <span>🎮 Mando virtual — solo mando, no teclado</span>
-      <button type="button" class="pad-full-btn" onclick="togglePadFullscreen()">⛶ Pantalla completa</button>
+      <button type="button" class="pad-full-btn" id="padFullBtn" onpointerdown="togglePadFullscreen()" onclick="togglePadFullscreen()" style="touch-action:auto;user-select:none;-webkit-user-select:none;position:relative;z-index:10;pointer-events:auto">⛶ Pantalla completa</button>
     </div>
     <div class="pad-grid">
       <div class="pad-col">
@@ -396,23 +395,24 @@ function updateVisualGamepad(){
     const tdot=document.getElementById('touchDot'); if(tdot && !touchStickActive){ tdot.style.left='calc(50% + '+(gpAxes[0]*28)+'px - 18px)'; tdot.style.top='calc(50% + '+(gpAxes[1]*28)+'px - 18px)'; }
     const tdotR=document.getElementById('touchDotR'); if(tdotR && !touchRightActive){ tdotR.style.left='calc(50% + '+(gpAxes[2]*28)+'px - 18px)'; tdotR.style.top='calc(50% + '+(gpAxes[2+1]*28)+'px - 18px)'; }
     const setOn=(id,on,activeBg)=>{ const el=document.getElementById(id); if(!el) return; el.style.background=on?activeBg:'rgba(255,255,255,.1)'; el.style.color=on?'#000':'#fff'; };
-    setOn('dpadUp', gpBtns[12]||keys.has('ArrowUp')||keys.has('KeyW'), '#22d3ee');
-    setOn('dpadDown', gpBtns[13]||keys.has('ArrowDown')||keys.has('KeyS'), '#22d3ee');
-    setOn('dpadLeft', gpBtns[14]||keys.has('ArrowLeft')||keys.has('KeyA'), '#22d3ee');
-    setOn('dpadRight', gpBtns[15]||keys.has('ArrowRight')||keys.has('KeyD'), '#22d3ee');
+    setOn('dpadUp', gpBtns[12], '#22d3ee');
+    setOn('dpadDown', gpBtns[13], '#22d3ee');
+    setOn('dpadLeft', gpBtns[14], '#22d3ee');
+    setOn('dpadRight', gpBtns[15], '#22d3ee');
     setOn('btnAVis', gpBtns[0], '#34d399'); setOn('btnBVis', gpBtns[1], '#f87171'); setOn('btnXVis', gpBtns[2], '#22d3ee'); setOn('btnYVis', gpBtns[3], '#fbbf24');
     setOn('lbVis', gpBtns[4], '#22d3ee'); setOn('rbVis', gpBtns[5], '#22d3ee');
-    setOn('btnAVis', gpBtns[0], '#34d399');
-    // LT/RT y stick derecho se muestran en el preview si existen, si no no rompe nada
-    try{ const ltv=document.getElementById('ltVis'); if(ltv) { ltv.style.background=gpBtns[6]?'#22d3ee':'rgba(255,255,255,.1)'; ltv.style.color=gpBtns[6]?'#000':'#fff'; } const rtv=document.getElementById('rtVis'); if(rtv) { rtv.style.background=gpBtns[7]?'#f472b6':'rgba(255,255,255,.1)'; rtv.style.color=gpBtns[7]?'#000':'#fff'; } }catch{}
+    setOn('ltVis', gpBtns[6], '#22d3ee'); setOn('rtVis', gpBtns[7], '#f472b6');
+    setOn('backVis', gpBtns[8], '#a78bfa'); setOn('startVis', gpBtns[9], '#34d399');
+    const dotR=document.getElementById('stickDotR'); if(dotR){ dotR.style.left='calc(50% + '+(gpAxes[2]*22)+'px - 10px)'; dotR.style.top='calc(50% + '+(gpAxes[3]*22)+'px - 10px)'; }
     document.querySelectorAll('.key').forEach(el=>{ const k=el.getAttribute('data-key'); if(k) el.classList.toggle('active', keys.has(k)); });
-    const gs=document.getElementById('gamepadStatus'); if(gs){ gs.textContent=(gpAxes[0]||gpAxes[1]||gpBtns.some(Boolean))?'Jugando':'Teclado listo'+(myId?' · Estás en cola':''); }
+    const gs=document.getElementById('gamepadStatus'); if(gs){ gs.textContent=(gpAxes[0]||gpAxes[1]||gpAxes[2]||gpAxes[3]||gpBtns.some(Boolean))?'Jugando':'Mando listo'+(myId?' · Estás en cola':''); }
   }catch{}
 }
 let touchOn=false, touchStickActive=false, touchRightActive=false;
 function toggleTouch(){ touchOn=!touchOn; const a=document.getElementById('touchArea'); if(a) a.classList.toggle('hidden', !touchOn); const b=document.getElementById('touchToggle'); if(b){ b.textContent=touchOn?'Cerrar táctil':'Mando táctil'; b.style.background=touchOn?'#ec4899':''; } if(touchOn){ const km=document.getElementById('keyMapPanel'); if(km) km.classList.add('hidden'); const kb=document.getElementById('keyMapToggle'); if(kb) kb.classList.remove('active'); } }
 function toggleKeyMap(){ const km=document.getElementById('keyMapPanel'); if(!km) return; const show=km.classList.contains('hidden'); km.classList.toggle('hidden', !show); const kb=document.getElementById('keyMapToggle'); if(kb) kb.classList.toggle('active', show); if(show){ const a=document.getElementById('touchArea'); if(a) a.classList.add('hidden'); touchOn=false; const b=document.getElementById('touchToggle'); if(b){ b.textContent='Mando táctil'; b.style.background=''; } } }
-function togglePadFullscreen(){
+let _fsLock=0;
+function togglePadFullscreen(e){ try{ if(e) e.preventDefault(); }catch{} const now=Date.now(); if(now-_fsLock<350) return; _fsLock=now;
   const a=document.getElementById('touchArea'); if(!a) return;
   const goingFull=!document.body.classList.contains('pad-full');
   document.body.classList.toggle('pad-full', goingFull);
@@ -426,7 +426,7 @@ function initTouch(){
   if(area){
     // Que no seleccione texto ni abra menú al mantener apretado
     ['contextmenu','selectstart','dragstart'].forEach(ev=>area.addEventListener(ev, e=>{ e.preventDefault(); return false; }));
-    area.addEventListener('touchstart', e=>{ if(e.target && e.target.closest && e.target.closest('button, .touch-stick, .touch-stick-r')) e.preventDefault(); }, {passive:false});
+    area.addEventListener('touchstart', e=>{ const t=e.target; if(!t || !t.closest) return; if(t.closest('.pad-full-btn')) return; if(t.closest('button, .touch-stick, .touch-stick-r')) e.preventDefault(); }, {passive:false});
   }
   document.querySelectorAll('[data-touch-btn]').forEach(btn=>{
     const idx=Number(btn.getAttribute('data-touch-btn'));
