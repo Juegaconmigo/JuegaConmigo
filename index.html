@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>STREAM CONTROL</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Chakra+Petch:wght@600;700&display=swap" rel="stylesheet">
@@ -61,6 +61,40 @@ main{position:relative;max-width:48rem;margin:0 auto;padding:24px 16px 64px;disp
 .dpad-btn{height:32px;border-radius:8px;background:rgba(255,255,255,.1);border:0;color:#fff;cursor:pointer;font-size:16px}
 .dpad-btn.on{background:#22d3ee;color:#000}
 .abxy-btn{width:44px;height:44px;border-radius:999px;display:grid;place-items:center;font-size:12px;font-weight:800;border:0;cursor:pointer;background:rgba(255,255,255,.1);color:#fff}
+
+/* --- Mando táctil v2: sin selección, fullscreen, LT/RT + stick derecho --- */
+#touchArea,.pad-no-select,.abxy-btn,.dpad-btn,.touch-stick,.pad-btn{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none;-webkit-tap-highlight-color:transparent}
+#touchArea{overscroll-behavior:none}
+.pad-topbar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.pad-topbar span{font-size:13px;font-weight:800}
+.pad-full-btn{border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#fff;border-radius:10px;padding:8px 12px;font-weight:800;cursor:pointer;font-size:13px}
+.pad-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
+.pad-col{display:flex;flex-direction:column;gap:10px}
+.pad-shoulders{display:flex;gap:6px}
+.pad-btn{flex:1;height:38px;border-radius:10px;border:0;background:rgba(255,255,255,.1);color:#fff;cursor:pointer;font-size:12px;font-weight:800;touch-action:none}
+.pad-btn.lt{background:rgba(34,211,238,.18);border:1px solid rgba(34,211,238,.4)}
+.pad-btn.rt{background:rgba(244,114,182,.18);border:1px solid rgba(244,114,182,.4)}
+.pad-small{height:32px;font-size:11px}
+.touch-stick-r{width:96px;height:96px;margin:0 auto;border-radius:999px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.05);position:relative;touch-action:none;user-select:none}
+.touch-dot-r{position:absolute;width:36px;height:36px;border-radius:999px;background:linear-gradient(135deg,#f472b6,#8b5cf6);box-shadow:0 4px 12px rgba(0,0,0,.4)}
+.tab-btn{border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#fff;border-radius:12px;padding:8px 12px;font-weight:800;cursor:pointer;font-size:13px}
+.tab-btn.active{background:#fff;color:#000;border-color:#fff}
+.keymap-table{width:100%;border-collapse:collapse;font-size:13px}
+.keymap-table td,.keymap-table th{padding:8px 6px;border-bottom:1px solid rgba(255,255,255,.08);text-align:left}
+.keymap-table th{font-size:11px;opacity:.7;text-transform:uppercase;letter-spacing:.04em}
+.keymap-kbd{display:inline-block;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-bottom-width:2px;border-radius:6px;padding:2px 7px;font-weight:800;font-size:12px}
+/* Fullscreen: el mando ocupa toda la pantalla para usar el celu de costado */
+body.pad-full{overflow:hidden}
+body.pad-full #touchArea{position:fixed;inset:0;z-index:80;background:#070512;margin:0;border:0;border-radius:0;padding:14px;padding-top:calc(10px + env(safe-area-inset-top));overflow:auto;display:block!important}
+body.pad-full .pad-grid{gap:16px;min-height:calc(100dvh - 110px)}
+body.pad-full .touch-stick,body.pad-full .touch-stick-r{width:118px;height:118px}
+body.pad-full .abxy-btn{width:56px;height:56px;font-size:14px}
+@media (orientation:landscape) and (max-width:900px){
+  body.pad-full .pad-grid{grid-template-columns:1fr 1fr}
+}
+@media (max-width:640px){
+  .pad-grid{grid-template-columns:1fr 1fr}
+}
 </style></head><body>
 <div style="pointer-events:none;position:fixed;inset:0;overflow:hidden;z-index:0"><div style="position:absolute;top:-96px;left:8%;width:320px;height:320px;border-radius:999px;background:rgba(124,58,237,.25);filter:blur(100px)"></div><div style="position:absolute;top:420px;right:-80px;width:300px;height:300px;border-radius:999px;background:rgba(6,182,212,.2);filter:blur(100px)"></div></div>
 <header><div style="max-width:48rem;margin:0 auto;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px"><p class="font-display" style="font-weight:700;letter-spacing:.18em;font-size:15px;margin:0">STREAM <span style="color:#67e8f9">CONTROL</span></p><span style="display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:999px;padding:6px 12px;font-size:12px;font-weight:600"><span class="live-dot" style="width:8px;height:8px;border-radius:999px;background:#34d399;display:inline-block"></span>EN VIVO</span></div></header>
@@ -107,7 +141,10 @@ main{position:relative;max-width:48rem;margin:0 auto;padding:24px 16px 64px;disp
 <section class="glass" style="border-radius:24px;padding:20px" aria-label="Controles">
   <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
     <h2 class="font-display" style="font-size:20px;font-weight:700;margin:0;display:flex;gap:8px;align-items:center">Controles</h2>
-    <button id="touchToggle" onclick="toggleTouch()" class="btn-ghost" style="border-radius:12px;padding:8px 16px;font-size:14px">Mando táctil</button>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button id="touchToggle" onclick="toggleTouch()" class="btn-ghost" style="border-radius:12px;padding:8px 16px;font-size:14px">Mando táctil</button>
+      <button id="keyMapToggle" onclick="toggleKeyMap()" class="tab-btn">Teclas en PC</button>
+    </div>
   </div>
   <p id="gamepadStatus" style="font-size:14px;color:rgba(255,255,255,.65);margin:4px 0 0">Teclado listo</p>
   <div style="margin-top:16px;display:grid;grid-template-columns:repeat(3,1fr);gap:12px;align-items:center">
@@ -153,29 +190,74 @@ main{position:relative;max-width:48rem;margin:0 auto;padding:24px 16px 64px;disp
       <span class="key" data-key="Enter" style="padding:0 10px;height:32px;border-radius:8px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.05);display:grid;place-items:center;font-size:11px;font-weight:700">ENTER</span>
     </div>
   </div>
-  <div id="touchArea" class="hidden" style="margin-top:20px;border-top:1px solid rgba(255,255,255,.1);padding-top:16px">
-    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;align-items:start">
-      <div style="background:rgba(0,0,0,.3);border-radius:16px;padding:12px;text-align:center">
-        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:4px;width:96px;margin:0 auto">
-          <span></span><button type="button" aria-label="Arriba" class="dpad-btn" data-touch-btn="12" data-touch-keys="ArrowUp">↑</button><span></span>
-          <button type="button" aria-label="Izquierda" class="dpad-btn" data-touch-btn="14" data-touch-keys="ArrowLeft">←</button><span style="height:32px;border-radius:8px;background:rgba(255,255,255,.1)"></span><button type="button" aria-label="Derecha" class="dpad-btn" data-touch-btn="15" data-touch-keys="ArrowRight">→</button>
-          <span></span><button type="button" aria-label="Abajo" class="dpad-btn" data-touch-btn="13" data-touch-keys="ArrowDown">↓</button><span></span>
+  <div id="touchArea" class="hidden pad-no-select" style="margin-top:20px;border-top:1px solid rgba(255,255,255,.1);padding-top:16px">
+    <div class="pad-topbar">
+      <span>🎮 Mando virtual — solo mando, no teclado</span>
+      <button type="button" class="pad-full-btn" onclick="togglePadFullscreen()">⛶ Pantalla completa</button>
+    </div>
+    <div class="pad-grid">
+      <div class="pad-col">
+        <div class="pad-shoulders">
+          <button type="button" class="pad-btn lt" data-touch-btn="6">LT</button>
+          <button type="button" class="pad-btn" data-touch-btn="4">LB</button>
         </div>
-        <div style="margin-top:16px;background:rgba(0,0,0,.3);border-radius:16px;padding:12px">
+        <div style="background:rgba(0,0,0,.3);border-radius:16px;padding:12px;text-align:center">
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:4px;width:96px;margin:0 auto">
+            <span></span><button type="button" aria-label="Arriba" class="dpad-btn" data-touch-btn="12">↑</button><span></span>
+            <button type="button" aria-label="Izquierda" class="dpad-btn" data-touch-btn="14">←</button><span style="height:32px;border-radius:8px;background:rgba(255,255,255,.1)"></span><button type="button" aria-label="Derecha" class="dpad-btn" data-touch-btn="15">→</button>
+            <span></span><button type="button" aria-label="Abajo" class="dpad-btn" data-touch-btn="13">↓</button><span></span>
+          </div>
+          <div style="margin-top:12px;font-size:11px;opacity:.7">Cruceta</div>
+        </div>
+        <div style="background:rgba(0,0,0,.3);border-radius:16px;padding:12px;text-align:center">
           <div id="touchStick" class="touch-stick"><span id="touchDot" class="touch-dot" style="left:calc(50% - 18px);top:calc(50% - 18px)"></span></div>
+          <div style="margin-top:8px;font-size:11px;opacity:.7">Stick izquierdo</div>
+        </div>
+        <div style="display:flex;gap:6px">
+          <button type="button" class="pad-btn pad-small" data-touch-btn="8">BACK</button>
+          <button type="button" class="pad-btn pad-small" data-touch-btn="9">START</button>
         </div>
       </div>
-      <div style="display:flex;flex-direction:column;gap:8px;grid-column:span 2">
-        <div style="display:flex;gap:4px"><button type="button" class="dpad-btn" data-touch-btn="4" style="flex:1;font-size:11px;font-weight:700">LB</button><button type="button" class="dpad-btn" data-touch-btn="5" style="flex:1;font-size:11px;font-weight:700">RB</button></div>
-        <div style="position:relative;height:104px">
-          <button type="button" aria-label="Botón Y" class="abxy-btn" data-touch-btn="3" data-touch-keys="KeyQ" style="position:absolute;left:50%;transform:translateX(-50%);top:0">Y</button>
-          <button type="button" aria-label="Botón X" class="abxy-btn" data-touch-btn="2" data-touch-keys="KeyE" style="position:absolute;left:0;top:36px">X</button>
-          <button type="button" aria-label="Botón B" class="abxy-btn" data-touch-btn="1" data-touch-keys="ShiftLeft,KeyK" style="position:absolute;right:0;top:36px">B</button>
-          <button type="button" aria-label="Botón A" class="abxy-btn" data-touch-btn="0" data-touch-keys="Space" style="position:absolute;left:50%;transform:translateX(-50%);bottom:0">A</button>
+      <div class="pad-col">
+        <div class="pad-shoulders">
+          <button type="button" class="pad-btn" data-touch-btn="5">RB</button>
+          <button type="button" class="pad-btn rt" data-touch-btn="7">RT</button>
         </div>
-        <p class="small" style="text-align:center;margin:0">Mantené apretado. El stick se arrastra.</p>
+        <div style="background:rgba(0,0,0,.3);border-radius:16px;padding:12px;text-align:center">
+          <div style="position:relative;height:104px;max-width:160px;margin:0 auto">
+            <button type="button" aria-label="Botón Y" class="abxy-btn" data-touch-btn="3" style="position:absolute;left:50%;transform:translateX(-50%);top:0">Y</button>
+            <button type="button" aria-label="Botón X" class="abxy-btn" data-touch-btn="2" style="position:absolute;left:0;top:36px">X</button>
+            <button type="button" aria-label="Botón B" class="abxy-btn" data-touch-btn="1" style="position:absolute;right:0;top:36px">B</button>
+            <button type="button" aria-label="Botón A" class="abxy-btn" data-touch-btn="0" style="position:absolute;left:50%;transform:translateX(-50%);bottom:0">A</button>
+          </div>
+        </div>
+        <div style="background:rgba(0,0,0,.3);border-radius:16px;padding:12px;text-align:center">
+          <div id="touchStickR" class="touch-stick-r"><span id="touchDotR" class="touch-dot-r" style="left:calc(50% - 18px);top:calc(50% - 18px)"></span></div>
+          <div style="margin-top:8px;font-size:11px;opacity:.7">Stick derecho</div>
+        </div>
+        <p class="small" style="text-align:center;margin:0">Mantené apretado. Los sticks se arrastran. Nada acá selecciona texto ni aprieta teclas.</p>
       </div>
     </div>
+  </div>
+  <div id="keyMapPanel" class="hidden" style="margin-top:20px;border-top:1px solid rgba(255,255,255,.1);padding-top:16px">
+    <div class="pad-topbar"><span>⌨️ Teclas en PC → Mando virtual</span><span class="small">El teclado en PC se traduce al mando virtual que te tocó. No aprieta teclas en la PC del streamer.</span></div>
+    <table class="keymap-table">
+      <tr><th>Botón del mando</th><th>Tecla en PC</th><th>Qué hace</th></tr>
+      <tr><td>Stick izquierdo</td><td><span class="keymap-kbd">W</span> <span class="keymap-kbd">A</span> <span class="keymap-kbd">S</span> <span class="keymap-kbd">D</span> / Flechas</td><td>Mover</td></tr>
+      <tr><td>Stick derecho</td><td><span class="keymap-kbd">I</span> <span class="keymap-kbd">J</span> <span class="keymap-kbd">K</span> <span class="keymap-kbd">L</span></td><td>Cámara / apuntar</td></tr>
+      <tr><td>Cruceta</td><td><span class="keymap-kbd">↑</span> <span class="keymap-kbd">↓</span> <span class="keymap-kbd">←</span> <span class="keymap-kbd">→</span> (también mueve el stick izquierdo)</td><td>Menús</td></tr>
+      <tr><td>A</td><td><span class="keymap-kbd">Espacio</span></td><td>Confirmar / acelerar</td></tr>
+      <tr><td>B</td><td><span class="keymap-kbd">Shift</span></td><td>Cancelar / freno</td></tr>
+      <tr><td>X</td><td><span class="keymap-kbd">E</span></td><td>Acción</td></tr>
+      <tr><td>Y</td><td><span class="keymap-kbd">Q</span></td><td>Acción</td></tr>
+      <tr><td>LB</td><td><span class="keymap-kbd">Z</span> / <span class="keymap-kbd">1</span></td><td>Hombro izquierdo</td></tr>
+      <tr><td>RB</td><td><span class="keymap-kbd">C</span> / <span class="keymap-kbd">3</span></td><td>Hombro derecho</td></tr>
+      <tr><td>LT</td><td><span class="keymap-kbd">X</span> (tecla) / <span class="keymap-kbd">2</span></td><td>Gatillo izquierdo</td></tr>
+      <tr><td>RT</td><td><span class="keymap-kbd">V</span> / <span class="keymap-kbd">4</span></td><td>Gatillo derecho</td></tr>
+      <tr><td>BACK</td><td><span class="keymap-kbd">B</span> (tecla)</td><td>Volver</td></tr>
+      <tr><td>START</td><td><span class="keymap-kbd">Enter</span></td><td>Pausa / menú</td></tr>
+    </table>
+    <p class="small" style="margin-top:10px">En el celu usá el mando táctil. En PC usá estas teclas. En los dos casos el input va solo al mando virtual que te tocó (Jugador 2, 3 o 4), no al teclado de la PC del streamer.</p>
   </div>
   <p class="small" style="margin:12px 0 0">Si sos el que está jugando, mové el stick o usá el teclado. Funciona aunque la pestaña no esté al frente, pero tenés que mirar el stream.</p>
 </section>
@@ -312,6 +394,7 @@ function updateVisualGamepad(){
   try{
     const dot=document.getElementById('stickDot'); if(dot){ dot.style.left='calc(50% + '+(gpAxes[0]*22)+'px - 10px)'; dot.style.top='calc(50% + '+(gpAxes[1]*22)+'px - 10px)'; }
     const tdot=document.getElementById('touchDot'); if(tdot && !touchStickActive){ tdot.style.left='calc(50% + '+(gpAxes[0]*28)+'px - 18px)'; tdot.style.top='calc(50% + '+(gpAxes[1]*28)+'px - 18px)'; }
+    const tdotR=document.getElementById('touchDotR'); if(tdotR && !touchRightActive){ tdotR.style.left='calc(50% + '+(gpAxes[2]*28)+'px - 18px)'; tdotR.style.top='calc(50% + '+(gpAxes[2+1]*28)+'px - 18px)'; }
     const setOn=(id,on,activeBg)=>{ const el=document.getElementById(id); if(!el) return; el.style.background=on?activeBg:'rgba(255,255,255,.1)'; el.style.color=on?'#000':'#fff'; };
     setOn('dpadUp', gpBtns[12]||keys.has('ArrowUp')||keys.has('KeyW'), '#22d3ee');
     setOn('dpadDown', gpBtns[13]||keys.has('ArrowDown')||keys.has('KeyS'), '#22d3ee');
@@ -319,28 +402,56 @@ function updateVisualGamepad(){
     setOn('dpadRight', gpBtns[15]||keys.has('ArrowRight')||keys.has('KeyD'), '#22d3ee');
     setOn('btnAVis', gpBtns[0], '#34d399'); setOn('btnBVis', gpBtns[1], '#f87171'); setOn('btnXVis', gpBtns[2], '#22d3ee'); setOn('btnYVis', gpBtns[3], '#fbbf24');
     setOn('lbVis', gpBtns[4], '#22d3ee'); setOn('rbVis', gpBtns[5], '#22d3ee');
+    setOn('btnAVis', gpBtns[0], '#34d399');
+    // LT/RT y stick derecho se muestran en el preview si existen, si no no rompe nada
+    try{ const ltv=document.getElementById('ltVis'); if(ltv) { ltv.style.background=gpBtns[6]?'#22d3ee':'rgba(255,255,255,.1)'; ltv.style.color=gpBtns[6]?'#000':'#fff'; } const rtv=document.getElementById('rtVis'); if(rtv) { rtv.style.background=gpBtns[7]?'#f472b6':'rgba(255,255,255,.1)'; rtv.style.color=gpBtns[7]?'#000':'#fff'; } }catch{}
     document.querySelectorAll('.key').forEach(el=>{ const k=el.getAttribute('data-key'); if(k) el.classList.toggle('active', keys.has(k)); });
     const gs=document.getElementById('gamepadStatus'); if(gs){ gs.textContent=(gpAxes[0]||gpAxes[1]||gpBtns.some(Boolean))?'Jugando':'Teclado listo'+(myId?' · Estás en cola':''); }
   }catch{}
 }
-let touchOn=false, touchStickActive=false;
-function toggleTouch(){ touchOn=!touchOn; const a=document.getElementById('touchArea'); if(a) a.classList.toggle('hidden', !touchOn); const b=document.getElementById('touchToggle'); if(b){ b.textContent=touchOn?'Cerrar táctil':'Mando táctil'; b.style.background=touchOn?'#ec4899':''; } }
+let touchOn=false, touchStickActive=false, touchRightActive=false;
+function toggleTouch(){ touchOn=!touchOn; const a=document.getElementById('touchArea'); if(a) a.classList.toggle('hidden', !touchOn); const b=document.getElementById('touchToggle'); if(b){ b.textContent=touchOn?'Cerrar táctil':'Mando táctil'; b.style.background=touchOn?'#ec4899':''; } if(touchOn){ const km=document.getElementById('keyMapPanel'); if(km) km.classList.add('hidden'); const kb=document.getElementById('keyMapToggle'); if(kb) kb.classList.remove('active'); } }
+function toggleKeyMap(){ const km=document.getElementById('keyMapPanel'); if(!km) return; const show=km.classList.contains('hidden'); km.classList.toggle('hidden', !show); const kb=document.getElementById('keyMapToggle'); if(kb) kb.classList.toggle('active', show); if(show){ const a=document.getElementById('touchArea'); if(a) a.classList.add('hidden'); touchOn=false; const b=document.getElementById('touchToggle'); if(b){ b.textContent='Mando táctil'; b.style.background=''; } } }
+function togglePadFullscreen(){
+  const a=document.getElementById('touchArea'); if(!a) return;
+  const goingFull=!document.body.classList.contains('pad-full');
+  document.body.classList.toggle('pad-full', goingFull);
+  if(a) a.classList.remove('hidden');
+  if(goingFull){ try{ const el=document.documentElement; if(el.requestFullscreen) el.requestFullscreen().catch(()=>{}); }catch{} }
+  else { try{ if(document.fullscreenElement) document.exitFullscreen().catch(()=>{}); }catch{} }
+}
+document.addEventListener('fullscreenchange', ()=>{ if(!document.fullscreenElement) document.body.classList.remove('pad-full'); });
 function initTouch(){
+  const area=document.getElementById('touchArea');
+  if(area){
+    // Que no seleccione texto ni abra menú al mantener apretado
+    ['contextmenu','selectstart','dragstart'].forEach(ev=>area.addEventListener(ev, e=>{ e.preventDefault(); return false; }));
+    area.addEventListener('touchstart', e=>{ if(e.target && e.target.closest && e.target.closest('button, .touch-stick, .touch-stick-r')) e.preventDefault(); }, {passive:false});
+  }
   document.querySelectorAll('[data-touch-btn]').forEach(btn=>{
-    const idx=Number(btn.getAttribute('data-touch-btn')); const keysAttr=btn.getAttribute('data-touch-keys')||''; const extraKeys=keysAttr?keysAttr.split(',').filter(Boolean):[];
-    const down=(e)=>{ try{ e.preventDefault(); btn.setPointerCapture&&btn.setPointerCapture(e.pointerId); }catch{} gpBtns[idx]=true; extraKeys.forEach(k=>keys.add(k)); updateKeysFromTouch(); updateVisualGamepad(); sendInput(); btn.classList.add('on'); btn.style.background='#22d3ee'; btn.style.color='#000'; };
-    const up=(e)=>{ gpBtns[idx]=false; extraKeys.forEach(k=>keys.delete(k)); updateKeysFromTouch(); updateVisualGamepad(); sendInput(); btn.classList.remove('on'); btn.style.background=''; btn.style.color=''; };
+    const idx=Number(btn.getAttribute('data-touch-btn'));
+    // SOLO mando virtual: no se agregan teclas. Antes el táctil sumaba Space/Shift/E/Q y el puente apretaba teclas reales.
+    const down=(e)=>{ try{ e.preventDefault(); e.stopPropagation(); if(btn.setPointerCapture) try{btn.setPointerCapture(e.pointerId);}catch{} }catch{} gpBtns[idx]=true; updateVisualGamepad(); sendInput(); btn.classList.add('on'); btn.style.background='#22d3ee'; btn.style.color='#000'; };
+    const up=(e)=>{ try{ if(e) e.preventDefault(); }catch{} gpBtns[idx]=false; updateVisualGamepad(); sendInput(); btn.classList.remove('on'); btn.style.background=''; btn.style.color=''; };
     btn.addEventListener('pointerdown', down); btn.addEventListener('pointerup', up); btn.addEventListener('pointercancel', up); btn.addEventListener('pointerleave', up);
+    btn.addEventListener('contextmenu', e=>{ e.preventDefault(); return false; });
   });
   const stick=document.getElementById('touchStick'); const dot=document.getElementById('touchDot'); if(stick&&dot){
-    const move=(e)=>{ const r=stick.getBoundingClientRect(); let x=((e.clientX-(r.left+r.width/2))/(r.width/2)); let y=((e.clientY-(r.top+r.height/2))/(r.height/2)); x=Math.max(-1,Math.min(1,x)); y=Math.max(-1,Math.min(1,y)); gpAxes[0]=x; gpAxes[1]=y; dot.style.left='calc(50% + '+(x*28)+'px - 18px)'; dot.style.top='calc(50% + '+(y*28)+'px - 18px)'; sendInput(); updateVisualGamepad(); };
-    stick.addEventListener('pointerdown', (e)=>{ try{ stick.setPointerCapture(e.pointerId); }catch{} touchStickActive=true; move(e); });
+    const move=(e)=>{ try{ e.preventDefault(); }catch{} const r=stick.getBoundingClientRect(); let x=((e.clientX-(r.left+r.width/2))/(r.width/2)); let y=((e.clientY-(r.top+r.height/2))/(r.height/2)); x=Math.max(-1,Math.min(1,x)); y=Math.max(-1,Math.min(1,y)); gpAxes[0]=x; gpAxes[1]=y; dot.style.left='calc(50% + '+(x*28)+'px - 18px)'; dot.style.top='calc(50% + '+(y*28)+'px - 18px)'; sendInput(); updateVisualGamepad(); };
+    stick.addEventListener('pointerdown', (e)=>{ try{ e.preventDefault(); stick.setPointerCapture(e.pointerId); }catch{} touchStickActive=true; move(e); });
     stick.addEventListener('pointermove', (e)=>{ if(e.buttons>0) move(e); });
-    const end=()=>{ touchStickActive=false; gpAxes[0]=0; gpAxes[1]=0; updateKeysFromTouch(); updateVisualGamepad(); sendInput(); };
+    const end=(e)=>{ try{ if(e) e.preventDefault(); }catch{} touchStickActive=false; gpAxes[0]=0; gpAxes[1]=0; dot.style.left='calc(50% - 18px)'; dot.style.top='calc(50% - 18px)'; updateVisualGamepad(); sendInput(); };
     stick.addEventListener('pointerup', end); stick.addEventListener('pointercancel', end);
   }
+  const stickR=document.getElementById('touchStickR'); const dotR=document.getElementById('touchDotR'); if(stickR&&dotR){
+    const moveR=(e)=>{ try{ e.preventDefault(); }catch{} const r=stickR.getBoundingClientRect(); let x=((e.clientX-(r.left+r.width/2))/(r.width/2)); let y=((e.clientY-(r.top+r.height/2))/(r.height/2)); x=Math.max(-1,Math.min(1,x)); y=Math.max(-1,Math.min(1,y)); gpAxes[2]=x; gpAxes[3]=y; dotR.style.left='calc(50% + '+(x*28)+'px - 18px)'; dotR.style.top='calc(50% + '+(y*28)+'px - 18px)'; sendInput(); updateVisualGamepad(); };
+    stickR.addEventListener('pointerdown', (e)=>{ try{ e.preventDefault(); stickR.setPointerCapture(e.pointerId); }catch{} touchRightActive=true; moveR(e); });
+    stickR.addEventListener('pointermove', (e)=>{ if(e.buttons>0) moveR(e); });
+    const endR=(e)=>{ try{ if(e) e.preventDefault(); }catch{} touchRightActive=false; gpAxes[2]=0; gpAxes[3]=0; dotR.style.left='calc(50% - 18px)'; dotR.style.top='calc(50% - 18px)'; updateVisualGamepad(); sendInput(); };
+    stickR.addEventListener('pointerup', endR); stickR.addEventListener('pointercancel', endR);
+  }
 }
-function updateKeysFromTouch(){ let x=(keys.has('KeyD')||keys.has('ArrowRight')?1:0)-(keys.has('KeyA')||keys.has('ArrowLeft')?1:0); let y=(keys.has('KeyS')||keys.has('ArrowDown')?1:0)-(keys.has('KeyW')||keys.has('ArrowUp')?1:0); if(x!==0||y!==0){ gpAxes[0]=x; gpAxes[1]=y; } }
+function updateKeysFromTouch(){ /* táctil ya no usa teclas: solo mando virtual. Se deja por compatibilidad, no hace nada. */ }
 
 function join(){
   const raw=document.getElementById('userInput').value.trim();
@@ -378,9 +489,9 @@ function banPlayer(id, platform, name){ if(!confirm('¿Banear a '+name+'? No va 
 function broadcastMsg(){ const m=document.getElementById('hostMessage').value.trim(); if(!m) return; sendHost('broadcast',{message:m}); document.getElementById('hostMessage').value=''; }
 function pressBtn(i){ gpBtns[i]=true; sendInput(); setTimeout(()=>{gpBtns[i]=false; sendInput();},150); }
 function sendInput(){ if(!myId||!ws||ws.readyState!==1) return; ws.send(JSON.stringify({type:'input',keys:[...keys],gamepad:{axes:gpAxes,buttons:gpBtns}})); }
-document.addEventListener('keydown',e=>{ if(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space','KeyE','KeyQ','KeyJ','KeyK','ShiftLeft','ShiftRight','Enter'].includes(e.code)){ if(e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return; if(e.repeat) return; keys.add(e.code); if(e.code==='Space') gpBtns[0]=true; if(e.code==='KeyK'||e.code==='ShiftLeft'||e.code==='ShiftRight') gpBtns[1]=true; if(e.code==='KeyE') gpBtns[2]=true; if(e.code==='KeyQ') gpBtns[3]=true; if(e.code==='Enter') gpBtns[9]=true; if(e.code==='KeyJ') gpBtns[1]=true; updateKeys(); sendInput(); }});
-document.addEventListener('keyup',e=>{ keys.delete(e.code); if(e.code==='Space') gpBtns[0]=false; if(e.code==='KeyK'||e.code==='ShiftLeft'||e.code==='ShiftRight'||e.code==='KeyJ') gpBtns[1]=false; if(e.code==='KeyE') gpBtns[2]=false; if(e.code==='KeyQ') gpBtns[3]=false; if(e.code==='Enter') gpBtns[9]=false; updateKeys(); sendInput(); });
-function updateKeys(){ let x=(keys.has('KeyD')||keys.has('ArrowRight')?1:0)-(keys.has('KeyA')||keys.has('ArrowLeft')?1:0); let y=(keys.has('KeyS')||keys.has('ArrowDown')?1:0)-(keys.has('KeyW')||keys.has('ArrowUp')?1:0); gpAxes=[x,y,0,0]; updateVisualGamepad(); }
+document.addEventListener('keydown',e=>{ if(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space','KeyE','KeyQ','ShiftLeft','ShiftRight','Enter','KeyZ','KeyC','KeyX','KeyV','KeyB','KeyI','KeyJ','KeyK','KeyL','Digit1','Digit2','Digit3','Digit4'].includes(e.code)){ if(e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return; if(e.repeat) return; keys.add(e.code); if(e.code==='Space') gpBtns[0]=true; if(e.code==='ShiftLeft'||e.code==='ShiftRight') gpBtns[1]=true; if(e.code==='KeyE') gpBtns[2]=true; if(e.code==='KeyQ') gpBtns[3]=true; if(e.code==='KeyZ'||e.code==='Digit1') gpBtns[4]=true; if(e.code==='KeyC'||e.code==='Digit3') gpBtns[5]=true; if(e.code==='KeyX'||e.code==='Digit2') gpBtns[6]=true; if(e.code==='KeyV'||e.code==='Digit4') gpBtns[7]=true; if(e.code==='KeyB') gpBtns[8]=true; if(e.code==='Enter') gpBtns[9]=true; if(e.code==='ArrowUp') gpBtns[12]=true; if(e.code==='ArrowDown') gpBtns[13]=true; if(e.code==='ArrowLeft') gpBtns[14]=true; if(e.code==='ArrowRight') gpBtns[15]=true; updateKeys(); sendInput(); }});
+document.addEventListener('keyup',e=>{ keys.delete(e.code); if(e.code==='Space') gpBtns[0]=false; if(e.code==='ShiftLeft'||e.code==='ShiftRight') gpBtns[1]=false; if(e.code==='KeyE') gpBtns[2]=false; if(e.code==='KeyQ') gpBtns[3]=false; if(e.code==='KeyZ'||e.code==='Digit1') gpBtns[4]=false; if(e.code==='KeyC'||e.code==='Digit3') gpBtns[5]=false; if(e.code==='KeyX'||e.code==='Digit2') gpBtns[6]=false; if(e.code==='KeyV'||e.code==='Digit4') gpBtns[7]=false; if(e.code==='KeyB') gpBtns[8]=false; if(e.code==='Enter') gpBtns[9]=false; if(e.code==='ArrowUp') gpBtns[12]=false; if(e.code==='ArrowDown') gpBtns[13]=false; if(e.code==='ArrowLeft') gpBtns[14]=false; if(e.code==='ArrowRight') gpBtns[15]=false; updateKeys(); sendInput(); });
+function updateKeys(){ let x=(keys.has('KeyD')||keys.has('ArrowRight')?1:0)-(keys.has('KeyA')||keys.has('ArrowLeft')?1:0); let y=(keys.has('KeyS')||keys.has('ArrowDown')?1:0)-(keys.has('KeyW')||keys.has('ArrowUp')?1:0); let rx=(keys.has('KeyL')?1:0)-(keys.has('KeyJ')?1:0); let ry=(keys.has('KeyK')?1:0)-(keys.has('KeyI')?1:0); if(!touchStickActive){ gpAxes[0]=x; gpAxes[1]=y; } if(!touchRightActive){ gpAxes[2]=rx; gpAxes[3]=ry; } updateVisualGamepad(); }
 setInterval(()=>{ const gps=navigator.getGamepads&&navigator.getGamepads(); if(gps&&gps[0]){ gpAxes=[...gps[0].axes].slice(0,4); gpBtns=gps[0].buttons.map(b=>b.value); sendInput(); updateVisualGamepad(); } },100);
 
 // ---- Acceso oculto ADITIVO: no cambia diseño ni funciones existentes ----
