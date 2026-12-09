@@ -117,7 +117,7 @@ body.pad-full .abxy-btn{width:56px;height:56px;font-size:14px}
   <h1 id="heading" class="font-display" style="font-size:clamp(2rem,6vw,3.2rem);font-weight:700;line-height:1;margin:0">Entrar</h1>
   <p style="margin:12px 0 0;font-weight:700;font-size:16px">Vos sos Jugador 1</p>
   <p class="small" style="margin:4px 0 0;font-size:14px;opacity:.85">El streamer siempre ocupa el mando 1. Los espectadores ocupan los mandos 2, 3 y 4.</p>
-  <div style="margin-top:16px;border-radius:16px;background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.1);padding:12px 16px;text-align:left;display:flex;gap:8px;align-items:flex-start"><span class="live-dot" style="width:8px;height:8px;border-radius:999px;background:#34d399;flex-shrink:0;margin-top:6px"></span><p style="margin:0;font-size:14px"><b>En vivo: </b><span id="lastEvent" style="overflow-wrap:anywhere"></span><br><span id="status" class="small">Conectando…</span><br><span id="roundInfo" style="font-size:13px;opacity:.85"></span></p></div>
+  <div style="margin-top:16px;border-radius:16px;background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.1);padding:12px 16px;text-align:left;display:flex;gap:8px;align-items:flex-start"><span id="liveDot" class="live-dot" style="width:8px;height:8px;border-radius:999px;background:#f87171;flex-shrink:0;margin-top:6px"></span><p style="margin:0;font-size:14px"><b id="liveLabel">Streamer desconectado</b><span id="lastEvent" style="overflow-wrap:anywhere"></span><br><span id="status" class="small">Conectando…</span><br><span id="roundInfo" style="font-size:13px;opacity:.85"></span></p></div>
   <div style="margin-top:16px;text-align:left"><p style="font-size:14px;font-weight:600;margin:0">Jugando ahora: Jugador 1 + <span id="playingCount">0</span> espectador<span id="playingPlural">es</span></p><ul id="currentList" style="margin:8px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px"></ul></div>
   <div id="turnArea" style="margin-top:16px"></div>
   <div id="queueMessage" class="msg hidden" style="text-align:left"></div>
@@ -145,7 +145,8 @@ body.pad-full .abxy-btn{width:56px;height:56px;font-size:14px}
   </div>
   <p id="joinError" role="alert" style="color:#fda4af;font-size:14px;min-height:18px;margin:8px 0 0"></p>
   <button onclick="join()" class="btn-primary" style="margin-top:8px">Entrar</button>
-  <p class="small" style="text-align:center;margin:10px 0 0">Sin login de Twitch / Kick / YouTube. Solo escribís tu usuario de la plataforma que elegiste.</p>
+  <p class="small" style="text-align:center;margin:10px 0 0">Versión <b>sin stream incrustado</b> — Si querés ver el stream adentro de la página, usá index-stream.html (solo PC).</p><p class="small" style="text-align:center;margin:6px 0 0">Sin login de Twitch / Kick / YouTube. Solo escribís tu usuario de la plataforma que elegiste.</p>
+  <p class="small" style="text-align:center;margin:6px 0 0">Si cerrás la página y volvés en menos de 30s, seguís en tu lugar. Si tardás más, vas al final de la cola.</p>
 </section>
 <section class="glass" style="border-radius:24px;padding:20px" aria-label="Cola">
   <h2 class="font-display" style="font-size:20px;font-weight:700;margin:0">Cola</h2>
@@ -161,6 +162,11 @@ body.pad-full .abxy-btn{width:56px;height:56px;font-size:14px}
     </div>
   </div>
   <p id="gamepadStatus" style="font-size:14px;color:rgba(255,255,255,.65);margin:4px 0 0">Mando listo</p>
+  <p class="small" style="margin:4px 0 0">Solo ves <b>tus</b> pulsaciones. Nadie más ve lo que apretás, ni vos ves lo de otros.</p>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center">
+    <button type="button" id="physBtn" onclick="togglePhys()" style="background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);border-radius:10px;padding:8px 12px;color:#fff;cursor:pointer;font-weight:700;font-size:13px">🎮 Mando físico: OFF</button>
+    <span id="physStatus" class="small" style="opacity:.8">En PC, prendelo solo si querés jugar con tu mando físico. Si está en OFF, no se lee ningún mando físico.</span>
+  </div>
   <div style="margin-top:16px;display:flex;flex-direction:column;gap:12px">
     <div style="display:flex;gap:6px">
       <span id="ltVis" style="flex:1;text-align:center;font-size:11px;font-weight:700;border-radius:8px;padding:6px;background:rgba(255,255,255,.1)">LT</span>
@@ -275,7 +281,8 @@ body.pad-full .abxy-btn{width:56px;height:56px;font-size:14px}
 </section>
 </main>
 <div id="px"></div>
-<div id="hostModal" class="hidden" style="position:fixed;inset:0;background:rgba(0,0,0,.8);display:none;align-items:flex-start;justify-content:center;padding:20px;overflow:auto;z-index:50"><div class="glass" style="width:100%;max-width:560px;border-radius:24px;padding:20px"><h2 style="margin:0" class="font-display">Panel Streamer</h2><div id="hostLogin"><label class="small">Código de streamer</label><input id="hostCode" type="password" placeholder="Tu código"><button onclick="authHost()" class="btn-primary" style="margin-top:10px">Entrar</button><p id="hostMsg" class="small"></p></div><div id="hostPanel" class="hidden"><p class="small">Vos sos Jugador 1 siempre. Elegí cuántos espectadores juegan: 1 = vos + 1, 2 = vos + 2, 3 = vos + 3.</p><label class="small">Espectadores jugando: 1 a 3</label><select id="maxViewers" onchange="setMaxViewers(this.value)"><option value="1">1 espectador (vos + 1 = 2)</option><option value="2">2 espectadores (vos + 2 = 3)</option><option value="3">3 espectadores (vos + 3 = 4)</option></select><div id="hostCurrent"></div><button onclick="endRound()" style="width:100%;margin-top:12px;background:#db2777;border:0;border-radius:12px;padding:12px 16px;font-weight:800;color:#fff;cursor:pointer">Terminar ronda</button><p class="small">Los que marcaste Sale van al final de la cola. Los que marcaste Sigue quedan.</p><div class="row"><button class="btn-ghost" onclick="sendHost('pauseQueue')">Pausar cola</button><button class="btn-ghost" onclick="sendHost('resumeQueue')">Reanudar</button><button class="btn-ghost" onclick="sendHost('openQueue')">Abrir cola</button><button class="btn-ghost" onclick="sendHost('closeQueue')">Cerrar cola</button></div><button class="red" onclick="sendHost('cutInputs')" style="width:100%;margin-top:10px">CORTAR INPUTS</button><button class="green" onclick="sendHost('resumeInputs')" style="width:100%;margin-top:8px">Reanudar inputs</button><label class="small">Mensaje a la cola</label><input id="hostMessage" maxlength="140" placeholder="Mensaje"><button onclick="broadcastMsg()" class="btn-primary" style="margin-top:8px">Enviar mensaje</button><button class="btn-ghost" onclick="closeHost()" style="width:100%;margin-top:10px">Cerrar</button></div></div></div>
+<div id="hostModal" class="hidden" style="position:fixed;inset:0;background:rgba(0,0,0,.8);display:none;align-items:flex-start;justify-content:center;padding:20px;overflow:auto;z-index:50"><div class="glass" style="width:100%;max-width:560px;border-radius:24px;padding:20px"><h2 style="margin:0" class="font-display">Panel Streamer</h2><div id="hostLogin"><label class="small">Código de streamer</label><input id="hostCode" type="password" placeholder="Tu código"><button onclick="authHost()" class="btn-primary" style="margin-top:10px">Entrar</button><p id="hostMsg" class="small"></p></div><div id="hostPanel" class="hidden"><p class="small">Vos sos Jugador 1 siempre. Elegí cuántos espectadores juegan: 1 = vos + 1, 2 = vos + 2, 3 = vos + 3.</p><label class="small">Espectadores jugando: 1 a 3</label><select id="maxViewers" onchange="setMaxViewers(this.value)"><option value="1">1 espectador (vos + 1 = 2)</option><option value="2">2 espectadores (vos + 2 = 3)</option><option value="3">3 espectadores (vos + 3 = 4)</option></select><div id="hostCurrent"></div><button onclick="endRound()" style="width:100%;margin-top:12px;background:#db2777;border:0;border-radius:12px;padding:12px 16px;font-weight:800;color:#fff;cursor:pointer">Terminar ronda</button><p class="small">Los que marcaste Sale van al final de la cola. Los que marcaste Sigue quedan.</p><div class="row"><button class="btn-ghost" onclick="sendHost('pauseQueue')">Pausar cola</button><button class="btn-ghost" onclick="sendHost('resumeQueue')">Reanudar</button><button class="btn-ghost" onclick="sendHost('openQueue')">Abrir cola</button><button class="btn-ghost" onclick="sendHost('closeQueue')">Cerrar cola</button></div><button class="red" onclick="sendHost('cutInputs')" style="width:100%;margin-top:10px">CORTAR INPUTS</button><button class="green" onclick="sendHost('resumeInputs')" style="width:100%;margin-top:8px">Reanudar inputs</button><label class="small">Link de transmisión para versión con stream (Twitch / Kick / YouTube) - Solo PC</label><input id="streamUrlInput" maxlength="500" placeholder="Ej: https://www.twitch.tv/tu_canal"><button onclick="saveStreamUrl()" class="btn-primary" style="margin-top:8px">Guardar stream</button><button class="btn-ghost" onclick="clearStreamUrl()" style="margin-top:6px">Quitar stream</button><p class="small" style="margin:6px 0 0">En la versión <b>sin</b> stream no se muestra. En <b>index-stream.html</b> los espectadores lo ven incrustado arriba de los controles, solo en PC.</p>
+  <label class="small">Mensaje a la cola</label><input id="hostMessage" maxlength="140" placeholder="Mensaje"><button onclick="broadcastMsg()" class="btn-primary" style="margin-top:8px">Enviar mensaje</button><button class="btn-ghost" onclick="closeHost()" style="width:100%;margin-top:10px">Cerrar</button></div></div></div>
 <script>
 // === STREAM CONTROL - index.html ===
 // SIN OAuth. NO redirige a /ws/auth/twitch, /ws/auth/kick ni /ws/auth/youtube.
@@ -303,7 +310,12 @@ function validateUser(p,raw){
   if(!clean(v)) return 'Nombre no permitido';
   return '';
 }
-let ws=null, platform="", myId=null, myName="", hostToken="", state={queue:[],currentPlayers:[],round:1,roundNumber:1,lastEvent:"",maxViewers:1,playerStay:{},queueMessage:""};
+let ws=null, platform="", myId=null, myName="", hostToken="", state={queue:[],currentPlayers:[],round:1,roundNumber:1,lastEvent:"",maxViewers:1,playerStay:{},queueMessage:"",bridgeConnected:false,streamUrl:""};
+let physOn=false;
+let reconnectToken=""; try{ reconnectToken=localStorage.getItem("sc_reconnect")||""; if(!reconnectToken){ reconnectToken=crypto.randomUUID(); localStorage.setItem("sc_reconnect", reconnectToken); } }catch{ reconnectToken=crypto.randomUUID(); }
+function togglePhys(){ physOn=!physOn; const b=document.getElementById('physBtn'); if(b) b.textContent=physOn?'🎮 Mando físico: ON':'🎮 Mando físico: OFF'; const s=document.getElementById('physStatus'); if(s) s.textContent=physOn?'Mando físico activo. Solo se lee cuando estás jugando.':'En PC, prendelo solo si querés jugar con tu mando físico. Si está en OFF, no se lee ningún mando físico.'; }
+function saveStreamUrl(){ const v=document.getElementById('streamUrlInput').value.trim(); sendHost('setStreamUrl',{streamUrl:v}); }
+function clearStreamUrl(){ const el=document.getElementById('streamUrlInput'); if(el) el.value=''; sendHost('setStreamUrl',{streamUrl:''}); }
 let keys=new Set(), gpAxes=[0,0,0,0], gpBtns=Array(16).fill(false);
 function setPlat(p){
   platform=p;
@@ -320,7 +332,7 @@ function connect(){
   ws.onmessage=e=>{ try{
     const d=JSON.parse(e.data);
     if(d.type==='state'){ state=d; render(); }
-    if(d.type==='joined'){ myId=d.id; myName=d.name; document.getElementById('joinError').textContent=''; }
+    if(d.type==='joined'){ myId=d.id; myName=d.name; document.getElementById('joinError').textContent=''; if(d.restored) document.getElementById('joinError').textContent='Volviste a tu lugar (menos de 30s). Seguís jugando.'; }
     if(d.type==='yourTurn'){ document.getElementById('heading').textContent='Tu turno - Jugador '+d.playerNumber; }
     if(d.type==='turnEnd'){ document.getElementById('heading').textContent='En cola'; }
     if(d.type==='error'){ document.getElementById('joinError').textContent=d.message; if(d.message==='No autorizado'||d.message==='Host no autorizado'){ hostToken=''; document.getElementById('hostLogin').classList.remove('hidden'); document.getElementById('hostPanel').classList.add('hidden'); document.getElementById('hostMsg').textContent='Sesión vencida. Volvé a poner el código.'; } }
@@ -336,6 +348,10 @@ function playerById(id){ return (state.queue||[]).find(p=>p.id===id); }
 
 function render(){
   const round=state.roundNumber||state.round||1;
+  const dot=document.getElementById('liveDot'); const lbl=document.getElementById('liveLabel');
+  if(dot && lbl){ if(state.bridgeConnected){ dot.style.background='#34d399'; lbl.textContent='En vivo: '; } else { dot.style.background='#f87171'; lbl.textContent='Streamer desconectado — Esperando que inicie el control (iniciar.bat). '; } }
+  // Stream URL en panel streamer (si el host lo puso)
+  try{ const si=document.getElementById('streamUrlInput'); if(si && state.streamUrl && document.activeElement!==si) si.value=state.streamUrl; }catch{}
   const rp=document.getElementById('roundInfo'); if(rp) rp.textContent='Ronda '+round+' • Jugando: '+(state.currentPlayers||[]).length+'/'+(state.maxViewers||1)+' espectadores + vos';
   const le=document.getElementById('lastEvent'); if(le) le.textContent=state.lastEvent||'';
   const qm=document.getElementById('queueMessage');
@@ -481,7 +497,7 @@ function join(){
   if(!ws||ws.readyState!==1){ document.getElementById('joinError').textContent='Todavía no conectado, esperá un segundo y probá de nuevo'; return; }
   const name=formatHandle(platform, raw);
   // SIN redirect. Directo por WebSocket, igual para Twitch, Kick y YouTube.
-  ws.send(JSON.stringify({type:'join',name,platform,platformUser:name}));
+  ws.send(JSON.stringify({type:'join',name,platform,platformUser:name,reconnectToken}));
 }
 function leave(){ if(!myId) return; try{ ws.send(JSON.stringify({type:'leave'})); }catch{} myId=null; myName=''; document.getElementById('heading').textContent='Entrar'; }
 function openHost(){document.getElementById('hostModal').classList.remove('hidden'); document.getElementById('hostModal').style.display='flex';}
@@ -511,7 +527,35 @@ function sendInput(){ if(!myId||!ws||ws.readyState!==1) return; ws.send(JSON.str
 document.addEventListener('keydown',e=>{ if(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space','KeyE','KeyQ','KeyJ','KeyK','ShiftLeft','ShiftRight','Enter','KeyZ','KeyC','KeyX','KeyV','KeyB','KeyT','KeyF','KeyG','KeyH','Digit1','Digit2','Digit3','Digit4'].includes(e.code)){ if(e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return; if(e.repeat) return; keys.add(e.code); if(e.code==='Space') gpBtns[0]=true; if(e.code==='KeyK'||e.code==='KeyJ'||e.code==='ShiftLeft'||e.code==='ShiftRight') gpBtns[1]=true; if(e.code==='KeyE') gpBtns[2]=true; if(e.code==='KeyQ') gpBtns[3]=true; if(e.code==='KeyZ'||e.code==='Digit1') gpBtns[4]=true; if(e.code==='KeyC'||e.code==='Digit3') gpBtns[5]=true; if(e.code==='KeyX'||e.code==='Digit2') gpBtns[6]=true; if(e.code==='KeyV'||e.code==='Digit4') gpBtns[7]=true; if(e.code==='KeyB') gpBtns[8]=true; if(e.code==='Enter') gpBtns[9]=true; if(e.code==='ArrowUp') gpBtns[12]=true; if(e.code==='ArrowDown') gpBtns[13]=true; if(e.code==='ArrowLeft') gpBtns[14]=true; if(e.code==='ArrowRight') gpBtns[15]=true; updateKeys(); sendInput(); }});
 document.addEventListener('keyup',e=>{ keys.delete(e.code); if(e.code==='Space') gpBtns[0]=false; if(e.code==='KeyK'||e.code==='KeyJ'||e.code==='ShiftLeft'||e.code==='ShiftRight') gpBtns[1]=false; if(e.code==='KeyE') gpBtns[2]=false; if(e.code==='KeyQ') gpBtns[3]=false; if(e.code==='KeyZ'||e.code==='Digit1') gpBtns[4]=false; if(e.code==='KeyC'||e.code==='Digit3') gpBtns[5]=false; if(e.code==='KeyX'||e.code==='Digit2') gpBtns[6]=false; if(e.code==='KeyV'||e.code==='Digit4') gpBtns[7]=false; if(e.code==='KeyB') gpBtns[8]=false; if(e.code==='Enter') gpBtns[9]=false; if(e.code==='ArrowUp') gpBtns[12]=false; if(e.code==='ArrowDown') gpBtns[13]=false; if(e.code==='ArrowLeft') gpBtns[14]=false; if(e.code==='ArrowRight') gpBtns[15]=false; updateKeys(); sendInput(); });
 function updateKeys(){ let x=(keys.has('KeyD')?1:0)-(keys.has('KeyA')?1:0); let y=(keys.has('KeyS')?1:0)-(keys.has('KeyW')?1:0); let rx=(keys.has('KeyH')?1:0)-(keys.has('KeyF')?1:0); let ry=(keys.has('KeyG')?1:0)-(keys.has('KeyT')?1:0); if(!touchStickActive){ gpAxes[0]=x; gpAxes[1]=y; } if(!touchRightActive){ gpAxes[2]=rx; gpAxes[3]=ry; } updateVisualGamepad(); }
-setInterval(()=>{ try{ if(touchOn||touchStickActive||touchRightActive) return; const gps=navigator.getGamepads&&navigator.getGamepads(); if(gps&&gps[0]){ const hasAny=gps[0].axes.some(v=>Math.abs(v)>0.15)||gps[0].buttons.some(b=>b.pressed); if(!hasAny) return; gpAxes=[...gps[0].axes].slice(0,4); gpBtns=gps[0].buttons.map(b=>b.value); sendInput(); updateVisualGamepad(); } }catch{} },100);
+setInterval(()=>{ try{
+  if(!physOn) return;
+  if(!myId) return;
+  const isPlaying=(state.currentPlayers||[]).includes(myId); if(!isPlaying) return;
+  const gps=navigator.getGamepads&&navigator.getGamepads(); if(!gps) return;
+  let gp=null; for(const g of gps){ if(g && g.connected){ gp=g; break; } }
+  if(!gp){ return; }
+  const physAxes=[...gp.axes].slice(0,4); const physBtns=(gp.buttons||[]).map(b=>b.value||(b.pressed?1:0));
+  const hasAny=physAxes.some(v=>Math.abs(v)>0.15)||physBtns.some(v=>v>0.5);
+  // Ejes: solo si el stick táctil no está activo, para no pisarlo
+  if(!touchStickActive){ gpAxes[0]=physAxes[0]||0; gpAxes[1]=physAxes[1]||0; }
+  if(!touchRightActive){ gpAxes[2]=physAxes[2]||0; gpAxes[3]=physAxes[3]||0; }
+  // Botones: usar prev para soltar solo lo que el físico había apretado, no lo táctil/teclado
+  if(!window._physPrev) window._physPrev=Array(16).fill(false);
+  const prev=window._physPrev;
+  for(let i=0;i<16;i++){
+    const nowPressed=physBtns[i]>0.5;
+    if(nowPressed){ gpBtns[i]=true; prev[i]=true; }
+    else if(prev[i]){ // el físico lo soltó
+      // Solo soltar si no hay tecla/táctil que lo mantenga: si hay teclas, el keyup lo maneja; si hay táctil, el touch up lo maneja. Para no romper, soltar solo si keys está vacío y no hay stick táctil activo para ese botón
+      // En la práctica, el botón físico no comparte estado con el táctil, así que soltarlo es seguro
+      gpBtns[i]=false; prev[i]=false;
+    }
+  }
+  if(hasAny || gpAxes.some(v=>Math.abs(v)>0.05) || gpBtns.some(Boolean)){
+    sendInput(); updateVisualGamepad();
+  }
+  const ps=document.getElementById('physStatus'); if(ps) ps.textContent='Mando físico conectado: '+String(gp.id||'Mando').slice(0,40)+' — Solo ves tus pulsaciones.';
+}catch{} },100);;
 
 // ---- Acceso oculto ADITIVO: no cambia diseño ni funciones existentes ----
 // El botón Streamer queda como estaba. Esto es una vía extra oculta.
