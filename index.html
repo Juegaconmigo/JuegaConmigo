@@ -141,12 +141,7 @@ body.pad-full .abxy-btn{width:56px;height:56px;font-size:14px}
     <label style="display:block;font-size:14px;color:var(--muted);margin-top:16px" for="userInput">Usuario</label>
     <input id="userInput" maxlength="30" placeholder="Tu usuario" autocomplete="off">
     <p class="small" id="platHint" style="margin:6px 0 0"></p>
-    <div id="authInfo" style="margin-top:12px;border-radius:16px;border:1px solid rgba(34,211,238,.28);background:rgba(34,211,238,.07);padding:12px 14px">
-      <p style="font-size:13px;font-weight:800;margin:0">Validación acá: solo tu nickname tal cual, nada más.</p>
-      <p id="authDesc" class="small" style="margin:6px 0 0;font-size:13px;line-height:1.45"></p>
-      <a id="authProfileLink" href="#" target="_blank" rel="noopener noreferrer" class="hidden" style="display:inline-block;margin-top:8px;font-size:13px;font-weight:800;color:#67e8f9;text-decoration:none">Ver mi perfil en la red → se abre fuera de esta página</a>
-      <p class="small" style="margin:8px 0 0;font-size:12px">No te pedimos contraseña ni te logueás con Twitch / Kick / YouTube acá. La autenticación real de tu cuenta es por fuera, en la página oficial de la red que elegiste.</p>
-    </div>
+    
 
     <div style="margin-top:16px;border-radius:16px;border:1px solid rgba(255,255,255,.13);background:rgba(0,0,0,.22);padding:14px">
       <p style="font-size:14px;font-weight:700;margin:0">Al unirte aceptás:</p>
@@ -346,9 +341,9 @@ body.pad-full .abxy-btn{width:56px;height:56px;font-size:14px}
 // SIN OAuth. NO redirige a /ws/auth/twitch, /ws/auth/kick ni /ws/auth/youtube.
 // NO hay window.location a /auth/* en este archivo.
 // Flujo para las 3 plataformas igual: elegir plataforma -> escribir usuario -> aceptar reglas -> Entrar -> WS join.
-// Este archivo es solo espectador. No contiene panel ni claves.
+// SIN panel streamer. El panel vive en panel.html (solo local, no se sube a GitHub). Este archivo es solo espectador.
 // === CONFIGURACION DEL STREAMER - EDITAR ACA ===
-// La URL del Worker es publica: el navegador la necesita para conectar. Aca no hay claves ni contraseñas.
+// SEGURIDAD: WORKER_URL NO es secreto (el navegador la necesita para conectar). El secreto NUNCA va en este archivo.
 const WORKER_URL = "wss://stream-control.23chupete23.workers.dev/ws";
 // ================================================
 function workerBase(){ return WORKER_URL.replace(/^wss:\/\//,'https://').replace(/^ws:\/\//,'http://').replace(/\/ws\/?$/,'').replace(/\/$/,''); }
@@ -441,28 +436,6 @@ function renderChat(){
 }
 function focusGame(){ try{ const el=document.getElementById('focusGameBtn'); if(el) el.blur(); }catch{} window.focus(); document.body.focus(); }
 
-function authDescFor(p){
-  if(p==='twitch') return 'En esta página solo validamos tu nickname tal cual: 4 a 25 caracteres, letras, números y _. No te pedimos contraseña ni te logueás con Twitch acá. Tu cuenta real se verifica por fuera, en Twitch.';
-  if(p==='kick') return 'En esta página solo validamos tu nickname tal cual: 3 a 25 caracteres, letras, números y _. No te pedimos contraseña ni te logueás con Kick acá. Tu cuenta real se verifica por fuera, en Kick.';
-  if(p==='youtube') return 'En esta página solo validamos tu @ tal cual: 3 a 30 caracteres, letras, números, punto, guion y _. No te pedimos contraseña ni te logueás con Google acá. Tu cuenta real se verifica por fuera, en YouTube / Google.';
-  return 'Elegí una plataforma. En esta página solo validamos tu nickname tal cual, nada más. No pedimos contraseña.';
-}
-function refreshAuthInfo(){
-  try{
-    const desc=document.getElementById('authDesc'); if(desc) desc.textContent=authDescFor(platform);
-    const link=document.getElementById('authProfileLink'); if(!link) return;
-    const raw=(document.getElementById('userInput')?.value||'').trim();
-    if(!platform || !raw || validateUser(platform, raw)){
-      link.classList.add('hidden'); link.removeAttribute('href'); return;
-    }
-    let url='', label='';
-    if(platform==='twitch'){ url='https://www.twitch.tv/'+encodeURIComponent(raw); label='Ver mi perfil en Twitch → se abre fuera de esta página'; }
-    else if(platform==='kick'){ url='https://kick.com/'+encodeURIComponent(raw); label='Ver mi perfil en Kick → se abre fuera de esta página'; }
-    else if(platform==='youtube'){ const u=raw.replace(/^@/, ''); url='https://www.youtube.com/@'+encodeURIComponent(u); label='Ver mi perfil en YouTube → se abre fuera de esta página'; }
-    if(url){ link.href=url; link.textContent=label; link.classList.remove('hidden'); }
-    else { link.classList.add('hidden'); }
-  }catch{}
-}
 function setPlat(p){
   platform=p;
   document.getElementById('joinError').textContent='';
@@ -471,7 +444,6 @@ function setPlat(p){
   if(p==='youtube'){ inp.placeholder='@TuCanal'; document.getElementById('platHint').textContent='Ej: @TuCanal'; }
   else if(p==='twitch'){ inp.placeholder='tu_usuario'; document.getElementById('platHint').textContent='Twitch: 4 a 25 caracteres'; }
   else { inp.placeholder='tu_usuario'; document.getElementById('platHint').textContent='Kick: 3 a 25 caracteres'; }
-  refreshAuthInfo();
 }
 function connect(){
   ws=new WebSocket(WORKER_URL);
@@ -514,9 +486,9 @@ function render(){
     (state.currentPlayers||[]).forEach((id,i)=>{
       const p=playerById(id)||{id:id,name:'Jugador '+(i+2),platform:''};
       const stay=(state.playerStay||{})[id];
-      const li=document.createElement('li'); li.style.cssText='display:flex;align-items:center;gap:8px;font-size:14px;flex-wrap:wrap';
+      const li=document.createElement('li'); li.style.cssText='display:flex;align-items:center;gap:8px;font-size:14px;flex-wrap:nowrap;min-width:0;overflow-x:auto;scrollbar-width:none';
       const badge=document.createElement('span'); badge.className='badge-mando'; badge.textContent='MANDO '+(i+2); li.appendChild(badge);
-      const nm=document.createElement('b'); nm.style.overflowWrap='anywhere'; nm.textContent=p.name; li.appendChild(nm);
+      const nm=document.createElement('b'); nm.style.cssText='white-space:nowrap;word-break:normal;overflow-wrap:normal;overflow:visible;flex-shrink:0'; nm.textContent=p.name; li.appendChild(nm);
       if(String(id)===String(myId)){ const v=document.createElement('span'); v.className='badge-vos'; v.textContent='VOS'; li.appendChild(v); }
       if(stay===false){ const s=document.createElement('span'); s.className='badge-sale'; s.textContent='SALE AL FINAL'; li.appendChild(s); }
       else if(stay===true){ const s=document.createElement('span'); s.className='badge-sigue'; s.textContent='SIGUE'; li.appendChild(s); }
@@ -528,23 +500,26 @@ function render(){
   const ta=document.getElementById('turnArea'); if(ta){ ta.innerHTML='';
     const myIdx=(state.currentPlayers||[]).findIndex(id=>String(id)===String(myId));
     if(myIdx>=0){ const p=document.createElement('p'); p.style.cssText='font-size:18px;font-weight:700;margin:0'; p.textContent='Estás jugando · Mando '+(myIdx+2); ta.appendChild(p); const s=document.createElement('p'); s.style.cssText='font-size:14px;color:rgba(255,255,255,.7);margin:4px 0 0'; s.textContent='Tus controles mueven tu mando. Sin tiempo: la ronda termina cuando el streamer la cierra.'; ta.appendChild(s); }
-    else if(myId){ const q=(state.queue||[]); const pos=q.findIndex(p=>String(p.id)===String(myId)); const num=pos>=0?pos+1:1; const big=document.createElement('p'); big.className='font-display'; big.style.cssText='font-size:48px;font-weight:700;margin:0'; big.textContent='#'+num; ta.appendChild(big); const s=document.createElement('p'); s.style.cssText='font-size:14px;color:rgba(255,255,255,.7);margin:4px 0 0'; s.textContent='Tu lugar en la cola'; ta.appendChild(s); const b=document.createElement('button'); b.className='btn-ghost'; b.style.cssText='margin-top:12px;border-radius:999px;padding:10px 20px;font-size:14px'; b.textContent='Salir'; b.onclick=()=>leave(); ta.appendChild(b); }
+    else if(myId){ const _playingTurn=new Set((state.currentPlayers||[]).map(String)); const q=(state.queue||[]).filter(x=>!_playingTurn.has(String(x.id))); const pos=q.findIndex(x=>String(x.id)===String(myId)); const num=pos>=0?pos+1:1; const big=document.createElement('p'); big.className='font-display'; big.style.cssText='font-size:48px;font-weight:700;margin:0'; big.textContent='#'+num; ta.appendChild(big); const s=document.createElement('p'); s.style.cssText='font-size:14px;color:rgba(255,255,255,.7);margin:4px 0 0'; s.textContent='Tu lugar en la cola'; ta.appendChild(s); const b=document.createElement('button'); b.className='btn-ghost'; b.style.cssText='margin-top:12px;border-radius:999px;padding:10px 20px;font-size:14px'; b.textContent='Salir'; b.onclick=()=>leave(); ta.appendChild(b); }
     else { const s=document.createElement('p'); s.style.cssText='font-size:14px;color:rgba(255,255,255,.7);margin:0'; s.textContent='Esperando'; ta.appendChild(s); }
   }
-  // Cola: diseño inicial - avatar con inicial, nombre, MANDO / VOS
+  // Cola: SOLO espera. Los que ya entraron a jugar NO aparecen aca, solo en "Jugando ahora".
+  // state.queue viene del Worker como [jugando..., espera...] en orden de llegada, por eso filtramos los que ya estan jugando.
   const q=document.getElementById('queueList'); if(q){ q.innerHTML='';
     const playing=new Set((state.currentPlayers||[]).map(String));
-    (state.queue||[]).forEach((p,i)=>{
-      const isPlaying=playing.has(String(p.id)); const isMe=String(p.id)===String(myId);
-      const row=document.createElement('div'); row.style.cssText='display:flex;align-items:center;gap:12px;border-radius:16px;padding:10px 12px;border:1px solid '+(isPlaying?'rgba(244,114,182,.4)':isMe?'rgba(34,211,238,.3)':'rgba(255,255,255,.1)')+';background:'+(isPlaying?'rgba(236,72,153,.1)':isMe?'rgba(34,211,238,.1)':'rgba(255,255,255,.03)');
+    const waiting=(state.queue||[]).filter(x=>!playing.has(String(x.id)));
+    waiting.forEach((p,i)=>{
+      const isMe=String(p.id)===String(myId);
+      const row=document.createElement('div'); row.style.cssText='display:flex;align-items:center;gap:10px;border-radius:16px;padding:10px 12px;border:1px solid '+(isMe?'rgba(34,211,238,.3)':'rgba(255,255,255,.1)')+';background:'+(isMe?'rgba(34,211,238,.1)':'rgba(255,255,255,.03)')+';flex-wrap:nowrap;min-width:0;overflow:hidden';
       const num=document.createElement('span'); num.className='font-display'; num.style.cssText='font-weight:700;width:28px;text-align:center;flex-shrink:0'; num.textContent=String(i+1); row.appendChild(num);
       const av=document.createElement('span'); av.className='avatar'; av.textContent=(p.name||'?')[0]?.toUpperCase()||'?'; row.appendChild(av);
-      const wrap=document.createElement('span'); wrap.style.cssText='flex:1;min-width:0'; const nm=document.createElement('span'); nm.style.cssText='display:block;font-weight:600;overflow-wrap:anywhere'; nm.textContent=p.name; wrap.appendChild(nm); const pl=document.createElement('span'); pl.style.cssText='font-size:11px;color:rgba(255,255,255,.55)'; pl.textContent=p.platform||''; wrap.appendChild(pl); row.appendChild(wrap);
-      if(isPlaying){ const idx=(state.currentPlayers||[]).findIndex(id=>String(id)===String(p.id)); const m=document.createElement('span'); m.style.cssText='font-size:10px;font-weight:800;background:#ec4899;border-radius:999px;padding:4px 8px;white-space:nowrap'; m.textContent='MANDO '+(idx+2); row.appendChild(m); }
-      if(isMe){ const v=document.createElement('span'); v.className='badge-vos'; v.textContent='VOS'; row.appendChild(v); }
+      const wrap=document.createElement('span'); wrap.style.cssText='flex:1 1 auto;min-width:0;overflow-x:auto;scrollbar-width:none;display:block;white-space:nowrap';
+      const nm=document.createElement('span'); nm.style.cssText='display:block;font-weight:600;font-size:14px;line-height:1.25;white-space:nowrap;word-break:normal;overflow-wrap:normal;overflow:visible'; nm.textContent=p.name; wrap.appendChild(nm);
+      const pl=document.createElement('span'); pl.style.cssText='font-size:11px;color:rgba(255,255,255,.55);white-space:nowrap;display:block'; pl.textContent=p.platform||''; wrap.appendChild(pl); row.appendChild(wrap);
+      if(isMe){ const v=document.createElement('span'); v.className='badge-vos'; v.style.cssText='flex-shrink:0;white-space:nowrap'; v.textContent='VOS'; row.appendChild(v); }
       q.appendChild(row);
     });
-    if((state.queue||[]).length===0){ const e=document.createElement('p'); e.style.cssText='font-size:14px;color:rgba(255,255,255,.6);margin:0'; e.textContent='Cola vacía.'; q.appendChild(e); }
+    if(waiting.length===0){ const e=document.createElement('p'); e.style.cssText='font-size:14px;color:rgba(255,255,255,.6);margin:0'; e.textContent='Cola vacía.'; q.appendChild(e); }
   }
   const myIdx2=(state.currentPlayers||[]).findIndex(id=>String(id)===String(myId));
   if(myIdx2>=0) document.getElementById('heading').textContent='Tu turno - Jugador '+(myIdx2+2);
@@ -678,7 +653,6 @@ setInterval(()=>{ try{
   const ps=document.getElementById('physStatus'); if(ps) ps.textContent='Mando físico conectado: '+String(gp.id||'Mando').slice(0,40)+' — Solo ves tus pulsaciones.';
 }catch{} },100);;
 
-try{ const _ui=document.getElementById('userInput'); if(_ui) _ui.addEventListener('input', refreshAuthInfo); }catch{}
 try{ initTouch(); }catch{} connect(); setPlat('twitch');
 
 document.addEventListener('fullscreenchange',()=>{ if(!document.fullscreenElement){ document.body.classList.remove('pad-full'); try{ const fb=document.getElementById('padFullBtn'); if(fb) fb.textContent='⛶ Pantalla completa'; }catch{} } });
