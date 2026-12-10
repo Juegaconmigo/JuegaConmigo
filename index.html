@@ -1,96 +1,88 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Stream Control - Con Stream</title><meta name='stream-version' content='con-stream'>
 <title>STREAM CONTROL</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Chakra+Petch:wght@600;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#070512;--surface:rgba(255,255,255,.06);--surface2:rgba(255,255,255,.10);--line:rgba(255,255,255,.12);--text:#F8F7FF;--muted:#B9B3D6;--violet:#8B5CF6;--cyan:#22D3EE;--pink:#F472B6;--green:#34D399;--amber:#FBBF24}
+:root{--bg:#08060f;--surface:rgba(255,255,255,.045);--surface2:rgba(255,255,255,.09);--line:rgba(255,255,255,.11);--text:#F8F7FF;--muted:#B9B3D6;--violet:#8B5CF6;--cyan:#22D3EE;--pink:#F472B6;--green:#34D399;--amber:#FBBF24}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--text);font-family:'Space Grotesk',system-ui,-apple-system,sans-serif;overflow-x:clip}
 .font-display{font-family:'Chakra Petch','Space Grotesk',sans-serif}
-.glass{background:linear-gradient(135deg,rgba(139,92,246,.18),rgba(34,211,238,.08));border:1px solid var(--line);backdrop-filter:blur(16px)}
-.glass-soft{background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.10)}
+.glass{background:linear-gradient(135deg,rgba(139,92,246,.13),rgba(34,211,238,.05));border:1px solid var(--line);backdrop-filter:blur(14px)}
+.glass-soft{background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.09)}
 .neon-text{background:linear-gradient(90deg,#C4B5FD,#67E8F9,#F9A8D4);-webkit-background-clip:text;background-clip:text;color:transparent}
-.btn-primary{background:linear-gradient(90deg,#7C3AED,#06B6D4);box-shadow:0 10px 30px rgba(124,58,237,.35);transition:.2s;border:0;border-radius:12px;padding:14px 16px;font-weight:800;cursor:pointer;color:#fff;width:100%}
-.btn-primary:hover{transform:translateY(-1px);box-shadow:0 14px 34px rgba(6,182,212,.35)}
+.btn-primary{background:linear-gradient(90deg,#7C3AED,#06B6D4);box-shadow:0 10px 30px rgba(124,58,237,.28);transition:.2s;border:0;border-radius:14px;padding:14px 16px;font-weight:800;cursor:pointer;color:#fff;width:100%}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 14px 34px rgba(6,182,212,.3)}
 .btn-primary:active{transform:translateY(0) scale(.98)}
-.btn-primary:disabled{opacity:.5;cursor:not-allowed}
-.btn-ghost{border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#fff;border-radius:12px;padding:12px 16px;font-weight:800;cursor:pointer}
-.btn-ghost:hover{background:rgba(255,255,255,.11)}
+.btn-ghost{border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:#fff;border-radius:12px;padding:11px 14px;font-weight:700;cursor:pointer;transition:.18s}
+.btn-ghost:hover{background:rgba(255,255,255,.11);transform:translateY(-1px)}
 button{font-family:inherit}
-input,select{width:100%;background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.15);color:#fff;border-radius:12px;padding:12px;margin-top:6px;outline:none;font-family:inherit}
+input,select{width:100%;background:rgba(0,0,0,.32);border:1px solid rgba(255,255,255,.15);color:#fff;border-radius:12px;padding:12px;margin-top:6px;outline:none;font-family:inherit}
 input:focus{border-color:#8B5CF6!important;box-shadow:0 0 0 3px rgba(139,92,246,.22)}
-select option{background:#070512}
+select option{background:#08060f}
 .row{display:flex;gap:8px;flex-wrap:wrap}
-.pill{display:inline-block;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);border-radius:999px;padding:6px 10px;font-size:12px}
+.pill{display:inline-block;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.11);border-radius:999px;padding:6px 10px;font-size:12px}
 .red{background:#dc2626;color:#fff;border:0;border-radius:12px;padding:12px 16px;font-weight:800;cursor:pointer}
 .green{background:#16a34a;color:#000;border:0;border-radius:12px;padding:12px 16px;font-weight:800;cursor:pointer}
 .hidden{display:none!important}
-.player{display:flex;justify-content:space-between;align-items:center;gap:8px;background:rgba(0,0,0,.2);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:10px;margin-top:8px}
-.small{font-size:12px;opacity:.7;color:var(--muted)}
-.msg{background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.35);border-radius:12px;padding:10px;margin-top:10px;font-size:14px}
-#px{position:fixed;bottom:0;right:0;width:32px;height:32px;opacity:0;z-index:5}
-@keyframes pulseDot{0%,100%{box-shadow:0 0 0 0 rgba(52,211,153,.6)}50%{box-shadow:0 0 0 8px rgba(52,211,153,0)}}
-@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.player{display:flex;justify-content:space-between;align-items:center;gap:8px;background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.11);border-radius:14px;padding:10px;margin-top:8px}
+.small{font-size:12px;opacity:.72;color:var(--muted)}
+.msg{background:rgba(245,158,11,.11);border:1px solid rgba(245,158,11,.32);border-radius:12px;padding:10px;margin-top:10px;font-size:14px}
+@keyframes pulseDot{0%,100%{box-shadow:0 0 0 0 rgba(52,211,153,.55)}50%{box-shadow:0 0 0 7px rgba(52,211,153,0)}}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
 @keyframes shimmer{0%{transform:translateX(-100%)}100%{transform:translateX(220%)}}
-@keyframes turnGlow{0%,100%{box-shadow:0 0 0 0 rgba(244,114,182,.45)}50%{box-shadow:0 0 0 14px rgba(244,114,182,0)}}
+@keyframes turnGlow{0%,100%{box-shadow:0 0 0 0 rgba(244,114,182,.35)}50%{box-shadow:0 0 0 12px rgba(244,114,182,0)}}
 .live-dot{animation:pulseDot 1.6s infinite}
-.turn-glow{animation:turnGlow 1.4s infinite}
 .floaty{animation:floaty 4s ease-in-out infinite}
-.shimmer{position:relative;overflow:hidden}
-.shimmer:after{content:"";position:absolute;inset:0;width:45%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.18),transparent);animation:shimmer 2.6s infinite}
-::-webkit-scrollbar{width:9px;height:9px}::-webkit-scrollbar-thumb{background:#2A2450;border-radius:99px}
+.fade-up{animation:fadeUp .45s ease both}
+::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-thumb{background:#2A2450;border-radius:99px}
 ::selection{background:#8B5CF6;color:#fff}
 .key{transition:.12s}
-.key.active{background:linear-gradient(135deg,#8B5CF6,#06B6D4);color:#fff;border-color:#fff;transform:translateY(2px) scale(.97);box-shadow:0 6px 18px rgba(139,92,246,.45)}
-header{position:sticky;top:0;z-index:30;backdrop-filter:blur(16px);background:rgba(7,5,18,.8);border-bottom:1px solid rgba(255,255,255,.1)}
-main{position:relative;max-width:48rem;margin:0 auto;padding:24px 16px 64px;display:flex;flex-direction:column;gap:20px}
-.hero{border-radius:28px;border:1px solid rgba(244,114,182,.5);padding:20px;background:linear-gradient(135deg,rgba(236,72,153,.2),rgba(124,58,237,.2),rgba(6,182,212,.15));text-align:center}
-@media(min-width:640px){.hero{padding:28px}}
+.key.active{background:linear-gradient(135deg,#8B5CF6,#06B6D4);color:#fff;border-color:#fff;transform:translateY(2px) scale(.97);box-shadow:0 6px 18px rgba(139,92,246,.4)}
+header{position:sticky;top:0;z-index:30;backdrop-filter:blur(16px);background:rgba(7,5,18,.82);border-bottom:1px solid rgba(255,255,255,.09)}
 .badge-mando1{background:#fff;color:#000;font-size:11px;font-weight:800;border-radius:999px;padding:2px 8px}
 .badge-mando{background:#ec4899;color:#fff;font-size:11px;font-weight:800;border-radius:999px;padding:2px 8px}
 .badge-vos{background:#22d3ee;color:#000;font-size:10px;font-weight:800;border-radius:999px;padding:4px 8px}
 .badge-sigue{background:#34d399;color:#000;font-size:10px;font-weight:800;border-radius:999px;padding:4px 8px}
 .badge-sale{background:#fbbf24;color:#000;font-size:10px;font-weight:800;border-radius:999px;padding:4px 8px}
 .avatar{width:36px;height:36px;border-radius:999px;background:linear-gradient(135deg,#8b5cf6,#06b6d4);display:grid;place-items:center;font-weight:800;flex-shrink:0}
-.plat-btn{border-radius:12px;padding:14px 8px;font-size:14px;font-weight:800;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.05);color:#fff;cursor:pointer;flex:1}
-.plat-btn.active{background:#fff;color:#000;border-color:#fff}
-.stick-base{width:64px;height:64px;margin:0 auto;border-radius:999px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.05);position:relative}
+.plat-btn{border-radius:12px;padding:13px 8px;font-size:14px;font-weight:800;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);color:#fff;cursor:pointer;flex:1;transition:.18s}
+.plat-btn.active{background:#fff;color:#000;border-color:#fff;transform:translateY(-1px)}
+.plat-btn:hover{background:rgba(255,255,255,.11)}
+.stick-base{width:64px;height:64px;margin:0 auto;border-radius:999px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.05);position:relative}
 .stick-dot{position:absolute;width:20px;height:20px;border-radius:999px;background:linear-gradient(135deg,#8b5cf6,#06b6d4);box-shadow:0 4px 12px rgba(0,0,0,.4)}
-.touch-stick{width:96px;height:96px;margin:0 auto;border-radius:999px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.05);position:relative;touch-action:none;user-select:none}
+.touch-stick{width:96px;height:96px;margin:0 auto;border-radius:999px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.05);position:relative;touch-action:none;user-select:none}
 .touch-dot{position:absolute;width:36px;height:36px;border-radius:999px;background:linear-gradient(135deg,#8b5cf6,#06b6d4);box-shadow:0 4px 12px rgba(0,0,0,.4)}
 .dpad-btn{height:32px;border-radius:8px;background:rgba(255,255,255,.1);border:0;color:#fff;cursor:pointer;font-size:16px}
-.dpad-btn.on{background:#22d3ee;color:#000}
 .abxy-btn{width:44px;height:44px;border-radius:999px;display:grid;place-items:center;font-size:12px;font-weight:800;border:0;cursor:pointer;background:rgba(255,255,255,.1);color:#fff}
-
-/* --- Mando táctil v2: sin selección, fullscreen, LT/RT + stick derecho --- */
 #touchArea,.pad-no-select,.abxy-btn,.dpad-btn,.touch-stick,.pad-btn{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none;-webkit-tap-highlight-color:transparent}
 #touchArea{overscroll-behavior:none}
 .pad-topbar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
 .pad-topbar span{font-size:13px;font-weight:800}
-.pad-full-btn{border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#fff;border-radius:10px;padding:8px 12px;font-weight:800;cursor:pointer;font-size:13px}
+.pad-full-btn{border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);color:#fff;border-radius:10px;padding:8px 12px;font-weight:800;cursor:pointer;font-size:13px}
 .pad-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
 .pad-col{display:flex;flex-direction:column;gap:10px}
 .pad-shoulders{display:flex;gap:6px}
 .pad-btn{flex:1;height:38px;border-radius:10px;border:0;background:rgba(255,255,255,.1);color:#fff;cursor:pointer;font-size:12px;font-weight:800;touch-action:none}
-.pad-btn.lt{background:rgba(34,211,238,.18);border:1px solid rgba(34,211,238,.4)}
-.pad-btn.rt{background:rgba(244,114,182,.18);border:1px solid rgba(244,114,182,.4)}
+.pad-btn.lt{background:rgba(34,211,238,.16);border:1px solid rgba(34,211,238,.35)}
+.pad-btn.rt{background:rgba(244,114,182,.16);border:1px solid rgba(244,114,182,.35)}
 .pad-small{height:32px;font-size:11px}
-.touch-stick-r{width:96px;height:96px;margin:0 auto;border-radius:999px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.05);position:relative;touch-action:none;user-select:none}
+.touch-stick-r{width:96px;height:96px;margin:0 auto;border-radius:999px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.05);position:relative;touch-action:none;user-select:none}
 .touch-dot-r{position:absolute;width:36px;height:36px;border-radius:999px;background:linear-gradient(135deg,#f472b6,#8b5cf6);box-shadow:0 4px 12px rgba(0,0,0,.4)}
-.tab-btn{border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#fff;border-radius:12px;padding:8px 12px;font-weight:800;cursor:pointer;font-size:13px}
+.tab-btn{border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:#fff;border-radius:12px;padding:8px 12px;font-weight:800;cursor:pointer;font-size:13px}
 .tab-btn.active{background:#fff;color:#000;border-color:#fff}
 .keymap-table{width:100%;border-collapse:collapse;font-size:13px}
 .keymap-table td,.keymap-table th{padding:8px 6px;border-bottom:1px solid rgba(255,255,255,.08);text-align:left}
 .keymap-table th{font-size:11px;opacity:.7;text-transform:uppercase;letter-spacing:.04em}
 .keymap-kbd{display:inline-block;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-bottom-width:2px;border-radius:6px;padding:2px 7px;font-weight:800;font-size:12px}
-/* Fullscreen: el mando ocupa toda la pantalla para usar el celu de costado */
 body.pad-full{overflow:hidden}
-body.pad-full header, body.pad-full #px, body.pad-full #hostModal{display:none!important}
-body.pad-full main{display:block!important}
-body.pad-full main > section:not([aria-label="Controles"]){display:none!important}
-body.pad-full main > section[aria-label="Controles"]{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;margin:0!important}
-body.pad-full main > section[aria-label="Controles"] > *:not(#touchArea){display:none!important}
+body.pad-full header{display:none!important}
+body.pad-full #loginLayer{display:none!important}
+body.pad-full #mainLayout{max-width:none!important;margin:0!important;padding:0!important}
+body.pad-full .pc-grid{display:block!important}
+body.pad-full .pc-left,body.pad-full .pc-right,body.pad-full #streamWrap{display:none!important}
+body.pad-full .pc-center section[aria-label="Controles"]{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;margin:0!important}
+body.pad-full .pc-center section[aria-label="Controles"] > *:not(#touchArea){display:none!important}
 body.pad-full #touchArea{position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;max-height:100dvh!important;z-index:9999!important;background:#070512!important;margin:0!important;border:0!important;border-radius:0!important;padding:12px!important;padding-top:calc(10px + env(safe-area-inset-top))!important;padding-bottom:calc(10px + env(safe-area-inset-bottom))!important;overflow:hidden!important;display:flex!important;flex-direction:column!important;visibility:visible!important;opacity:1!important}
 body.pad-full #touchArea .pad-grid{flex:1;min-height:0}
 body.pad-full #touchArea .pad-col{justify-content:center}
@@ -100,131 +92,171 @@ body.pad-full .pad-grid{display:grid!important;visibility:visible!important;opac
 body.pad-full #padLandscapeHint{display:block}
 @media (orientation:landscape){ body.pad-full #padLandscapeHint{display:none} }
 body.pad-full .pad-grid{gap:16px;min-height:calc(100dvh - 110px)}
-.pad-full-btn{touch-action:auto!important;pointer-events:auto!important}
-#touchArea .pad-topbar{pointer-events:auto}
 body.pad-full .touch-stick,body.pad-full .touch-stick-r{width:118px;height:118px}
 body.pad-full .abxy-btn{width:56px;height:56px;font-size:14px}
-@media (orientation:landscape) and (max-width:900px){
-  body.pad-full .pad-grid{grid-template-columns:1fr 1fr}
+@media (orientation:landscape) and (max-width:900px){ body.pad-full .pad-grid{grid-template-columns:1fr 1fr} }
+@media (max-width:640px){ .pad-grid{grid-template-columns:1fr 1fr} }
+#loginLayer{position:fixed;inset:0;z-index:40;display:grid;place-items:center;padding:16px;background:rgba(5,3,12,.86);backdrop-filter:blur(14px);overflow:auto}
+#loginLayer .login-card{width:100%;max-width:440px;animation:fadeUp .45s ease both}
+#mainLayout{max-width:1500px;margin:0 auto;padding:14px 14px 40px}
+.pc-grid{display:grid;grid-template-columns:290px minmax(0,1fr) 320px;gap:14px;align-items:start}
+.pc-card{border-radius:20px;padding:16px}
+.stream-shell{border-radius:20px;overflow:hidden;border:1px solid var(--line);background:#000;position:relative}
+.stream-header{position:absolute;top:0;left:0;right:0;z-index:5;display:flex;flex-direction:column;gap:8px;padding:12px 14px;background:linear-gradient(180deg,rgba(0,0,0,.78),rgba(0,0,0,.35) 70%,transparent);backdrop-filter:blur(6px);pointer-events:none}.stream-header button{pointer-events:auto}
+.stream-header-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.stream-16by9{position:relative;width:100%;aspect-ratio:16/9;background:#000;overflow:hidden}
+.stream-16by9 iframe{width:100%;height:100%;border:0;display:block;background:#000}
+.stream-empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:20px;background:radial-gradient(600px 300px at 50% 0%,rgba(139,92,246,.22),transparent 70%),#0a0816}
+.chat-shell{border-radius:20px;overflow:hidden;border:1px solid var(--line);background:#0b0916;display:flex;flex-direction:column;min-height:520px}
+.chat-frame-wrap{flex:1;min-height:480px;position:relative}
+.chat-frame-wrap iframe{width:100%;height:100%;min-height:480px;border:0;display:block;background:#0b0916}
+.chat-empty{position:absolute;inset:0;display:grid;place-items:center;padding:18px;text-align:center}
+.current-compact{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.current-compact li{display:flex;align-items:center;gap:6px;font-size:12px;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.12);border-radius:999px;padding:4px 8px}
+.queue-scroll{max-height:calc(100dvh - 220px);overflow:auto;padding-right:2px}
+@media (max-width:1023px){
+  #mainLayout{max-width:48rem;padding:16px 16px 48px}
+  .pc-grid{display:flex;flex-direction:column;gap:16px}
+  .chat-shell{display:none!important}
+  #streamWrap .stream-16by9, #streamWrap #focusGameBtn{display:none!important}
+  #streamWrap .stream-shell{border:0;background:transparent}
+  #streamWrap .stream-header{position:static;background:rgba(0,0,0,.28);border:1px solid var(--line);border-radius:20px;backdrop-filter:blur(12px)}
+  .queue-scroll{max-height:none}
 }
-@media (max-width:640px){
-  .pad-grid{grid-template-columns:1fr 1fr}
+@media (min-width:1024px){
+  .pc-left{position:sticky;top:64px}
+  .pc-right{position:sticky;top:64px}
 }
-
-/* Versión con stream: solo en PC. En celu se oculta para que no tape los controles. */
-#streamSection{ display:block; }
-#streamFrameWrap{ position:relative; width:100%; aspect-ratio:16/9; background:#000; border-radius:16px; overflow:hidden; border:1px solid rgba(255,255,255,.15); }
-#streamFrameWrap iframe{ width:100%; height:100%; border:0; }
-@media (max-width: 768px){ #streamSection{ display:none!important; } }
 </style></head><body>
-<div style="pointer-events:none;position:fixed;inset:0;overflow:hidden;z-index:0"><div style="position:absolute;top:-96px;left:8%;width:320px;height:320px;border-radius:999px;background:rgba(124,58,237,.25);filter:blur(100px)"></div><div style="position:absolute;top:420px;right:-80px;width:300px;height:300px;border-radius:999px;background:rgba(6,182,212,.2);filter:blur(100px)"></div></div>
-<header><div style="max-width:48rem;margin:0 auto;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px"><p class="font-display" style="font-weight:700;letter-spacing:.18em;font-size:15px;margin:0">STREAM <span style="color:#67e8f9">CONTROL</span></p><span style="display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:999px;padding:6px 12px;font-size:12px;font-weight:600"><span class="live-dot" style="width:8px;height:8px;border-radius:999px;background:#34d399;display:inline-block"></span>EN VIVO</span></div></header>
-<main>
-<section aria-label="Ronda actual" class="hero turn-glow">
-  <h1 id="heading" class="font-display" style="font-size:clamp(2rem,6vw,3.2rem);font-weight:700;line-height:1;margin:0">Entrar</h1>
-  <p style="margin:12px 0 0;font-weight:700;font-size:16px">Vos sos Jugador 1</p>
-  <p class="small" style="margin:4px 0 0;font-size:14px;opacity:.85">El streamer siempre ocupa el mando 1. Los espectadores ocupan los mandos 2, 3 y 4.</p>
-  <div style="margin-top:16px;border-radius:16px;background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.1);padding:12px 16px;text-align:left;display:flex;gap:8px;align-items:flex-start"><span id="liveDot" class="live-dot" style="width:8px;height:8px;border-radius:999px;background:#f87171;flex-shrink:0;margin-top:6px"></span><p style="margin:0;font-size:14px"><b id="liveLabel">Streamer desconectado</b><span id="lastEvent" style="overflow-wrap:anywhere"></span><br><span id="status" class="small">Conectando…</span><br><span id="roundInfo" style="font-size:13px;opacity:.85"></span></p></div>
-  <div style="margin-top:16px;text-align:left"><p style="font-size:14px;font-weight:600;margin:0">Jugando ahora: Jugador 1 + <span id="playingCount">0</span> espectador<span id="playingPlural">es</span></p><ul id="currentList" style="margin:8px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px"></ul></div>
-  <div id="turnArea" style="margin-top:16px"></div>
-  <div id="queueMessage" class="msg hidden" style="text-align:left"></div>
-  <p id="inputsPaused" class="hidden" style="font-size:14px;font-weight:700;color:#fda4af;margin:12px 0 0">Inputs en pausa.</p>
-  <p id="queuePaused" class="hidden" style="font-size:14px;color:#fcd34d;margin:6px 0 0">Cola en pausa.</p>
-</section>
-<section id="streamSection" class="glass" style="border-radius:24px;padding:16px" aria-label="Ver stream">
-  <h2 class="font-display" style="font-size:20px;font-weight:700;margin:0">📺 Ver stream</h2>
-  <p class="small" style="margin:6px 0 12px">Mirá el stream acá mismo y jugá sin tener la página sobre el stream. Solo en PC. Si el stream no carga, miralo en Twitch / Kick / YouTube en otra pestaña.</p>
-  <div id="streamEmpty" style="font-size:14px;opacity:.8;background:rgba(0,0,0,.3);border-radius:12px;padding:16px;text-align:center">El streamer todavía no puso el link de la transmisión.</div>
-  <div id="streamFrameWrap" class="hidden">
-    <iframe id="streamFrame" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>
-  </div>
-  <button type="button" onclick="focusGame()" style="width:100%;margin-top:10px;background:#8b5cf6;border:0;border-radius:12px;padding:12px 16px;font-weight:800;color:#fff;cursor:pointer">🎮 Click acá para tomar control (si tocaste el video, el teclado queda en el video)</button>
-  <p class="small" style="margin:8px 0 0">Si usás teclado, después de tocar el video hacé click acá o en los controles para que el teclado vuelva a la página. El mando físico y el táctil no necesitan esto.</p>
-</section>
-<section id="joinCard" class="glass" style="border-radius:24px;padding:20px">
-  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px" role="group" aria-label="Elegí tu plataforma">
-    <button type="button" onclick="setPlat('twitch')" id="b-twitch" class="plat-btn">Twitch</button>
-    <button type="button" onclick="setPlat('kick')" id="b-kick" class="plat-btn">Kick</button>
-    <button type="button" onclick="setPlat('youtube')" id="b-youtube" class="plat-btn">YouTube</button>
-  </div>
-  <label style="display:block;font-size:14px;color:var(--muted);margin-top:16px" for="userInput">Usuario</label>
-  <input id="userInput" maxlength="30" placeholder="Tu usuario" autocomplete="off">
-  <p class="small" id="platHint" style="margin:6px 0 0"></p>
-  <div style="margin-top:16px;border-radius:16px;border:1px solid rgba(255,255,255,.15);background:rgba(0,0,0,.2);padding:16px">
-    <p style="font-size:14px;font-weight:700;margin:0">Al unirte aceptás:</p>
-    <ul style="margin:8px 0 0;padding-left:16px;display:flex;flex-direction:column;gap:6px;font-size:14px;color:rgba(255,255,255,.75)">
-      <li>Jugás por rondas, sin tiempo. Solo cuando estás jugando controlás el juego.</li>
-      <li>Usás tu nombre de Twitch / Kick / YouTube. Sin insultos ni suplantación.</li>
-      <li>El streamer puede pausar, saltar, expulsar o banear.</li>
-      <li>Solo se envían las teclas del juego. Nada fuera del juego.</li>
-    </ul>
-    <label style="margin-top:12px;display:flex;gap:10px;font-size:14px;cursor:pointer"><input type="checkbox" id="terms" style="width:16px;height:16px;margin:2px 0 0;accent-color:#8b5cf6;flex-shrink:0"><span>Acepto los términos</span></label>
-  </div>
-  <p id="joinError" role="alert" style="color:#fda4af;font-size:14px;min-height:18px;margin:8px 0 0"></p>
-  <button onclick="join()" class="btn-primary" style="margin-top:8px">Entrar</button>
-  <p class="small" style="text-align:center;margin:10px 0 0">Versión <b>con stream incrustado</b> — Solo PC. Si querés sin stream, usá index.html.</p><p class="small" style="text-align:center;margin:6px 0 0">Sin login de Twitch / Kick / YouTube. Solo escribís tu usuario de la plataforma que elegiste.</p>
-  <p class="small" style="text-align:center;margin:6px 0 0">Si cerrás la página y volvés en menos de 30s, seguís en tu lugar. Si tardás más, vas al final de la cola.</p>
-</section>
-<section class="glass" style="border-radius:24px;padding:20px" aria-label="Cola">
-  <h2 class="font-display" style="font-size:20px;font-weight:700;margin:0">Cola</h2>
-  <div id="queueList" style="margin-top:16px;display:flex;flex-direction:column;gap:8px"></div>
-  <button class="btn-ghost" onclick="leave()" style="width:100%;margin-top:14px">Salir de la cola</button>
-</section>
-<section class="glass" style="border-radius:24px;padding:20px" aria-label="Controles">
-  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
-    <h2 class="font-display" style="font-size:20px;font-weight:700;margin:0;display:flex;gap:8px;align-items:center">Controles</h2>
-    <div style="display:flex;gap:8px;flex-wrap:wrap">
-      <button id="touchToggle" onclick="toggleTouch()" class="btn-ghost" style="border-radius:12px;padding:8px 16px;font-size:14px">Mando táctil</button>
-      <button id="keyMapToggle" onclick="toggleKeyMap()" class="tab-btn">Teclas en PC</button>
+<div style="pointer-events:none;position:fixed;inset:0;overflow:hidden;z-index:0"><div style="position:absolute;top:-96px;left:8%;width:320px;height:320px;border-radius:999px;background:rgba(124,58,237,.18);filter:blur(100px)"></div><div style="position:absolute;top:420px;right:-80px;width:300px;height:300px;border-radius:999px;background:rgba(6,182,212,.14);filter:blur(100px)"></div></div>
+<header><div style="max-width:1500px;margin:0 auto;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px"><p class="font-display" style="font-weight:700;letter-spacing:.18em;font-size:15px;margin:0">STREAM <span style="color:#67e8f9">CONTROL</span></p><span style="display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:999px;padding:6px 12px;font-size:12px;font-weight:600"><span class="live-dot" style="width:8px;height:8px;border-radius:999px;background:#34d399;display:inline-block"></span>EN VIVO</span></div></header>
+<div id="loginLayer">
+  <section id="joinCard" class="glass login-card" style="border-radius:24px;padding:22px">
+    <div style="text-align:center;margin-bottom:14px"><p class="font-display" style="font-size:26px;font-weight:700;margin:0">Entrar <span class="neon-text">a jugar</span></p><p class="small" style="margin:6px 0 0;font-size:13px">Elegí tu plataforma y tu usuario. Sin contraseñas.</p></div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px" role="group" aria-label="Elegí tu plataforma">
+      <button type="button" onclick="setPlat('twitch')" id="b-twitch" class="plat-btn">Twitch</button>
+      <button type="button" onclick="setPlat('kick')" id="b-kick" class="plat-btn">Kick</button>
+      <button type="button" onclick="setPlat('youtube')" id="b-youtube" class="plat-btn">YouTube</button>
     </div>
-  </div>
-  <p id="gamepadStatus" style="font-size:14px;color:rgba(255,255,255,.65);margin:4px 0 0">Mando listo</p>
-  <p class="small" style="margin:4px 0 0">Solo ves <b>tus</b> pulsaciones. Nadie más ve lo que apretás, ni vos ves lo de otros.</p>
-  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center">
-    <button type="button" id="physBtn" onclick="togglePhys()" style="background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);border-radius:10px;padding:8px 12px;color:#fff;cursor:pointer;font-weight:700;font-size:13px">🎮 Mando físico: OFF</button>
-    <span id="physStatus" class="small" style="opacity:.8">En PC, prendelo solo si querés jugar con tu mando físico. Si está en OFF, no se lee ningún mando físico.</span>
-  </div>
-  <div style="margin-top:16px;display:flex;flex-direction:column;gap:12px">
-    <div style="display:flex;gap:6px">
-      <span id="ltVis" style="flex:1;text-align:center;font-size:11px;font-weight:700;border-radius:8px;padding:6px;background:rgba(255,255,255,.1)">LT</span>
-      <span id="lbVis" style="flex:1;text-align:center;font-size:11px;font-weight:700;border-radius:8px;padding:6px;background:rgba(255,255,255,.1)">LB</span>
-      <span id="rbVis" style="flex:1;text-align:center;font-size:11px;font-weight:700;border-radius:8px;padding:6px;background:rgba(255,255,255,.1)">RB</span>
-      <span id="rtVis" style="flex:1;text-align:center;font-size:11px;font-weight:700;border-radius:8px;padding:6px;background:rgba(255,255,255,.1)">RT</span>
+    <label style="display:block;font-size:14px;color:var(--muted);margin-top:16px" for="userInput">Usuario</label>
+    <input id="userInput" maxlength="30" placeholder="Tu usuario" autocomplete="off">
+    <p class="small" id="platHint" style="margin:6px 0 0"></p>
+    <div id="authInfo" style="margin-top:12px;border-radius:16px;border:1px solid rgba(34,211,238,.28);background:rgba(34,211,238,.07);padding:12px 14px">
+      <p style="font-size:13px;font-weight:800;margin:0">Validación acá: solo tu nickname tal cual, nada más.</p>
+      <p id="authDesc" class="small" style="margin:6px 0 0;font-size:13px;line-height:1.45"></p>
+      <a id="authProfileLink" href="#" target="_blank" rel="noopener noreferrer" class="hidden" style="display:inline-block;margin-top:8px;font-size:13px;font-weight:800;color:#67e8f9;text-decoration:none">Ver mi perfil en la red → se abre fuera de esta página</a>
+      <p class="small" style="margin:8px 0 0;font-size:12px">No te pedimos contraseña ni te logueás con Twitch / Kick / YouTube acá. La autenticación real de tu cuenta es por fuera, en la página oficial de la red que elegiste.</p>
     </div>
-    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;align-items:center">
-      <div style="background:rgba(0,0,0,.3);border-radius:16px;padding:12px;text-align:center">
-        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:4px;width:74px;margin:0 auto">
-          <span></span><span id="dpadUp" style="height:24px;border-radius:6px;background:rgba(255,255,255,.1)"></span><span></span>
-          <span id="dpadLeft" style="height:24px;border-radius:6px;background:rgba(255,255,255,.1)"></span><span style="height:24px;border-radius:6px;background:rgba(255,255,255,.15)"></span><span id="dpadRight" style="height:24px;border-radius:6px;background:rgba(255,255,255,.1)"></span>
-          <span></span><span id="dpadDown" style="height:24px;border-radius:6px;background:rgba(255,255,255,.1)"></span><span></span>
+
+    <div style="margin-top:16px;border-radius:16px;border:1px solid rgba(255,255,255,.13);background:rgba(0,0,0,.22);padding:14px">
+      <p style="font-size:14px;font-weight:700;margin:0">Al unirte aceptás:</p>
+      <ul style="margin:8px 0 0;padding-left:16px;display:flex;flex-direction:column;gap:6px;font-size:13px;color:rgba(255,255,255,.75)">
+        <li>Jugás por rondas, sin tiempo. Solo cuando estás jugando controlás el juego.</li>
+        <li>Usás tu nombre de Twitch / Kick / YouTube. Sin insultos ni suplantación.</li>
+        <li>El streamer puede pausar, saltar, expulsar o banear.</li>
+        <li>Solo se envían las teclas del juego. Nada fuera del juego.</li>
+      </ul>
+      <label style="margin-top:12px;display:flex;gap:10px;font-size:14px;cursor:pointer"><input type="checkbox" id="terms" style="width:16px;height:16px;margin:2px 0 0;accent-color:#8b5cf6;flex-shrink:0"><span>Acepto los términos</span></label>
+    </div>
+    <p id="joinError" role="alert" style="color:#fda4af;font-size:14px;min-height:18px;margin:8px 0 0"></p>
+    <button onclick="join()" class="btn-primary" style="margin-top:8px">Entrar</button>
+    <p class="small" style="text-align:center;margin:12px 0 0">Si cerrás la página y volvés en menos de 30s, seguís en tu lugar. Si tardás más, vas al final de la cola.</p>
+    <p class="small" style="text-align:center;margin:6px 0 0"><span id="status">Conectando…</span></p>
+  </section>
+</div>
+<main id="mainLayout" class="hidden">
+  <div class="pc-grid">
+    <aside class="pc-left">
+      <section class="glass pc-card fade-up" aria-label="Cola">
+        <h2 class="font-display" style="font-size:18px;font-weight:700;margin:0">Cola</h2>
+        <p class="small" style="margin:6px 0 0">Jugando ahora: Jugador 1 + <span id="playingCount">0</span> espectador<span id="playingPlural">es</span></p>
+        <div id="queueMessage" class="msg hidden" style="text-align:left"></div>
+        <p id="inputsPaused" class="hidden" style="font-size:13px;font-weight:700;color:#fda4af;margin:10px 0 0">Inputs en pausa.</p>
+        <p id="queuePaused" class="hidden" style="font-size:13px;color:#fcd34d;margin:6px 0 0">Cola en pausa.</p>
+        <div class="queue-scroll"><div id="queueList" style="margin-top:14px;display:flex;flex-direction:column;gap:8px"></div></div>
+        <button class="btn-ghost" onclick="leave()" style="width:100%;margin-top:14px">Salir de la cola</button>
+      </section>
+      <p class="small" style="text-align:center;margin:10px 0 0">En celu ves cola + controles. En PC ves además stream y chat.</p>
+    </aside>
+    <div class="pc-center" style="display:flex;flex-direction:column;gap:14px;min-width:0">
+      <div id="streamWrap">
+        <div class="stream-shell fade-up">
+          <div class="stream-16by9" id="streamFrameWrap">
+            <div id="streamEmpty" class="stream-empty"><div><p class="font-display" style="font-size:18px;font-weight:700;margin:0">Stream</p><p class="small" style="margin:8px 0 0;max-width:340px">El streamer todavía no puso el link del stream. Mirá el stream en la app y jugá desde acá.</p></div></div>
+            <iframe id="streamFrame" class="hidden" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>
+          </div>
+          <div class="stream-header">
+            <div class="stream-header-row">
+              <span style="display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.15);border-radius:999px;padding:4px 10px"><span id="liveDot" class="live-dot" style="width:8px;height:8px;border-radius:999px;background:#f87171"></span><span id="liveLabel">Streamer desconectado</span></span>
+              <span id="roundInfo" style="font-size:12px;opacity:.85"></span>
+              <span id="lastEvent" style="font-size:12px;opacity:.85;overflow-wrap:anywhere"></span>
+            </div>
+            <div class="stream-header-row">
+              <h1 id="heading" class="font-display" style="font-size:20px;font-weight:700;margin:0;line-height:1">Entrar</h1>
+              <span style="font-size:12px;opacity:.8">El streamer siempre ocupa el mando 1. Los espectadores ocupan los mandos 2, 3 y 4.</span>
+            </div>
+            <ul id="currentList" class="current-compact"></ul>
+            <div id="turnArea" style="font-size:13px"></div>
+          </div>
         </div>
-        <div style="font-size:10px;opacity:.6;margin-top:6px">Cruceta</div>
+        <div style="display:flex;gap:8px;margin-top:10px"><button id="focusGameBtn" onclick="focusGame()" class="btn-ghost" style="flex:1">Click aca para jugar (foco)</button></div>
       </div>
-      <div style="background:rgba(0,0,0,.3);border-radius:16px;padding:12px">
-        <div class="stick-base"><span id="stickDot" class="stick-dot" style="left:calc(50% - 10px);top:calc(50% - 10px)"></span></div>
-        <div style="font-size:10px;opacity:.6;margin-top:6px;text-align:center">Stick izq.</div>
-      </div>
-      <div style="display:flex;flex-direction:column;gap:8px">
-        <div style="position:relative;height:86px">
-          <span id="btnYVis" style="position:absolute;left:50%;transform:translateX(-50%);top:0;width:40px;height:40px;border-radius:999px;display:grid;place-items:center;font-size:12px;font-weight:700;background:rgba(255,255,255,.1)">Y</span>
-          <span id="btnXVis" style="position:absolute;left:0;top:32px;width:40px;height:40px;border-radius:999px;display:grid;place-items:center;font-size:12px;font-weight:700;background:rgba(255,255,255,.1)">X</span>
-          <span id="btnBVis" style="position:absolute;right:0;top:32px;width:40px;height:40px;border-radius:999px;display:grid;place-items:center;font-size:12px;font-weight:700;background:rgba(255,255,255,.1)">B</span>
-          <span id="btnAVis" style="position:absolute;left:50%;transform:translateX(-50%);bottom:0;width:40px;height:40px;border-radius:999px;display:grid;place-items:center;font-size:12px;font-weight:700;background:rgba(255,255,255,.1)">A</span>
+
+      <section class="glass pc-card fade-up" aria-label="Controles">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+          <h2 class="font-display" style="font-size:19px;font-weight:700;margin:0">Controles</h2>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button id="touchToggle" onclick="toggleTouch()" class="btn-ghost" style="border-radius:12px;padding:8px 14px;font-size:13px">Mando táctil</button>
+            <button id="keyMapToggle" onclick="toggleKeyMap()" class="tab-btn">Teclas en PC</button>
+          </div>
         </div>
-      </div>
-    </div>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:center">
-      <div style="background:rgba(0,0,0,.3);border-radius:16px;padding:12px">
-        <div class="stick-base"><span id="stickDotR" class="stick-dot" style="left:calc(50% - 10px);top:calc(50% - 10px);background:linear-gradient(135deg,#f472b6,#8b5cf6)"></span></div>
-        <div style="font-size:10px;opacity:.6;margin-top:6px;text-align:center">Stick der.</div>
-      </div>
-      <div style="display:flex;gap:6px">
-        <span id="backVis" style="flex:1;text-align:center;font-size:11px;font-weight:700;border-radius:8px;padding:8px;background:rgba(255,255,255,.1)">BACK</span>
-        <span id="startVis" style="flex:1;text-align:center;font-size:11px;font-weight:700;border-radius:8px;padding:8px;background:rgba(255,255,255,.1)">START</span>
-      </div>
-    </div>
-  </div>
-  <div id="touchArea" class="hidden pad-no-select" style="margin-top:20px;border-top:1px solid rgba(255,255,255,.1);padding-top:16px">
+        <p id="gamepadStatus" style="font-size:13px;color:rgba(255,255,255,.65);margin:6px 0 0">Mando listo</p>
+        <p class="small" style="margin:4px 0 0">Solo ves <b>tus</b> pulsaciones. Nadie más ve lo que apretás, ni vos ves lo de otros.</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center">
+          <button type="button" id="physBtn" onclick="togglePhys()" style="background:rgba(255,255,255,.11);border:1px solid rgba(255,255,255,.18);border-radius:10px;padding:8px 12px;color:#fff;cursor:pointer;font-weight:700;font-size:13px">Mando físico: OFF</button>
+          <span id="physStatus" class="small" style="opacity:.8">En PC, prendelo solo si querés jugar con tu mando físico. Si está en OFF, no se lee ningún mando físico.</span>
+        </div>
+        <div style="margin-top:14px;display:flex;flex-direction:column;gap:12px">
+          <div style="display:flex;gap:6px">
+            <span id="ltVis" style="flex:1;text-align:center;font-size:11px;font-weight:700;border-radius:8px;padding:6px;background:rgba(255,255,255,.09)">LT</span>
+            <span id="lbVis" style="flex:1;text-align:center;font-size:11px;font-weight:700;border-radius:8px;padding:6px;background:rgba(255,255,255,.09)">LB</span>
+            <span id="rbVis" style="flex:1;text-align:center;font-size:11px;font-weight:700;border-radius:8px;padding:6px;background:rgba(255,255,255,.09)">RB</span>
+            <span id="rtVis" style="flex:1;text-align:center;font-size:11px;font-weight:700;border-radius:8px;padding:6px;background:rgba(255,255,255,.09)">RT</span>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;align-items:center">
+            <div style="background:rgba(0,0,0,.28);border-radius:16px;padding:12px;text-align:center">
+              <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:4px;width:74px;margin:0 auto">
+                <span></span><span id="dpadUp" style="height:24px;border-radius:6px;background:rgba(255,255,255,.1)"></span><span></span>
+                <span id="dpadLeft" style="height:24px;border-radius:6px;background:rgba(255,255,255,.1)"></span><span style="height:24px;border-radius:6px;background:rgba(255,255,255,.14)"></span><span id="dpadRight" style="height:24px;border-radius:6px;background:rgba(255,255,255,.1)"></span>
+                <span></span><span id="dpadDown" style="height:24px;border-radius:6px;background:rgba(255,255,255,.1)"></span><span></span>
+              </div>
+              <div style="font-size:10px;opacity:.6;margin-top:6px">Cruceta</div>
+            </div>
+            <div style="background:rgba(0,0,0,.28);border-radius:16px;padding:12px">
+              <div class="stick-base"><span id="stickDot" class="stick-dot" style="left:calc(50% - 10px);top:calc(50% - 10px)"></span></div>
+              <div style="font-size:10px;opacity:.6;margin-top:6px;text-align:center">Stick izq.</div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:8px">
+              <div style="position:relative;height:86px">
+                <span id="btnYVis" style="position:absolute;left:50%;transform:translateX(-50%);top:0;width:40px;height:40px;border-radius:999px;display:grid;place-items:center;font-size:12px;font-weight:700;background:rgba(255,255,255,.1)">Y</span>
+                <span id="btnXVis" style="position:absolute;left:0;top:32px;width:40px;height:40px;border-radius:999px;display:grid;place-items:center;font-size:12px;font-weight:700;background:rgba(255,255,255,.1)">X</span>
+                <span id="btnBVis" style="position:absolute;right:0;top:32px;width:40px;height:40px;border-radius:999px;display:grid;place-items:center;font-size:12px;font-weight:700;background:rgba(255,255,255,.1)">B</span>
+                <span id="btnAVis" style="position:absolute;left:50%;transform:translateX(-50%);bottom:0;width:40px;height:40px;border-radius:999px;display:grid;place-items:center;font-size:12px;font-weight:700;background:rgba(255,255,255,.1)">A</span>
+              </div>
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:center">
+            <div style="background:rgba(0,0,0,.28);border-radius:16px;padding:12px">
+              <div class="stick-base"><span id="stickDotR" class="stick-dot" style="left:calc(50% - 10px);top:calc(50% - 10px);background:linear-gradient(135deg,#f472b6,#8b5cf6)"></span></div>
+              <div style="font-size:10px;opacity:.6;margin-top:6px;text-align:center">Stick der.</div>
+            </div>
+            <div style="display:flex;gap:6px">
+              <span id="backVis" style="flex:1;text-align:center;font-size:11px;font-weight:700;border-radius:8px;padding:8px;background:rgba(255,255,255,.09)">BACK</span>
+              <span id="startVis" style="flex:1;text-align:center;font-size:11px;font-weight:700;border-radius:8px;padding:8px;background:rgba(255,255,255,.09)">START</span>
+            </div>
+          </div>
+        </div>
+<div id="touchArea" class="hidden pad-no-select" style="margin-top:20px;border-top:1px solid rgba(255,255,255,.1);padding-top:16px">
     <div class="pad-topbar">
       <span>🎮 Mando virtual — solo mando, no teclado</span>
       <button type="button" class="pad-full-btn" id="padFullBtn" onpointerdown="togglePadFullscreen()" onclick="togglePadFullscreen()" style="touch-action:auto;user-select:none;-webkit-user-select:none;position:relative;z-index:10;pointer-events:auto">⛶ Pantalla completa</button>
@@ -294,20 +326,29 @@ body.pad-full .abxy-btn{width:56px;height:56px;font-size:14px}
     </table>
     <p class="small" style="margin-top:10px">En el celu usá el mando táctil. En PC usá estas teclas. En los dos casos el input va solo al mando virtual que te tocó (Jugador 2, 3 o 4), no al teclado de la PC del streamer.</p>
   </div>
-  <p class="small" style="margin:12px 0 0">Si sos el que está jugando, mové el stick o usá el teclado. Funciona aunque la pestaña no esté al frente, pero tenés que mirar el stream.</p>
-</section>
+  
+        <p class="small" style="margin:12px 0 0">Si sos el que está jugando, mové el stick o usá el teclado. Funciona aunque la pestaña no esté al frente, pero tenés que mirar el stream.</p>
+      </section>
+    </div>
+    <aside class="pc-right">
+      <section class="chat-shell fade-up" aria-label="Chat">
+        <div style="padding:14px 14px 10px;border-bottom:1px solid rgba(255,255,255,.09);display:flex;justify-content:space-between;align-items:center"><h2 class="font-display" style="font-size:16px;font-weight:700;margin:0">Chat</h2><span class="pill" style="font-size:11px">En vivo</span></div>
+        <div class="chat-frame-wrap">
+          <div id="chatEmpty" class="chat-empty"><div><p class="font-display" style="font-size:16px;font-weight:700;margin:0">Sin chat todavía</p><p class="small" style="margin:8px 0 0">El streamer lo activa desde su panel. Mientras tanto, usá el chat de la app.</p></div></div>
+          <iframe id="chatFrame" class="hidden" sandbox="allow-scripts allow-same-origin allow-popups allow-forms" allow="autoplay; clipboard-write"></iframe>
+        </div>
+      </section>
+    </aside>
+  </div>
 </main>
-<div id="px"></div>
-<div id="hostModal" class="hidden" style="position:fixed;inset:0;background:rgba(0,0,0,.8);display:none;align-items:flex-start;justify-content:center;padding:20px;overflow:auto;z-index:50"><div class="glass" style="width:100%;max-width:560px;border-radius:24px;padding:20px"><h2 style="margin:0" class="font-display">Panel Streamer</h2><div id="hostLogin"><label class="small">Código de streamer</label><input id="hostCode" type="password" placeholder="Tu código"><button onclick="authHost()" class="btn-primary" style="margin-top:10px">Entrar</button><p id="hostMsg" class="small"></p></div><div id="hostPanel" class="hidden"><p class="small">Vos sos Jugador 1 siempre. Elegí cuántos espectadores juegan: 1 = vos + 1, 2 = vos + 2, 3 = vos + 3.</p><label class="small">Espectadores jugando: 1 a 3</label><select id="maxViewers" onchange="setMaxViewers(this.value)"><option value="1">1 espectador (vos + 1 = 2)</option><option value="2">2 espectadores (vos + 2 = 3)</option><option value="3">3 espectadores (vos + 3 = 4)</option></select><div id="hostCurrent"></div><button onclick="endRound()" style="width:100%;margin-top:12px;background:#db2777;border:0;border-radius:12px;padding:12px 16px;font-weight:800;color:#fff;cursor:pointer">Terminar ronda</button><p class="small">Los que marcaste Sale van al final de la cola. Los que marcaste Sigue quedan.</p><div class="row"><button class="btn-ghost" onclick="sendHost('pauseQueue')">Pausar cola</button><button class="btn-ghost" onclick="sendHost('resumeQueue')">Reanudar</button><button class="btn-ghost" onclick="sendHost('openQueue')">Abrir cola</button><button class="btn-ghost" onclick="sendHost('closeQueue')">Cerrar cola</button></div><button class="red" onclick="sendHost('cutInputs')" style="width:100%;margin-top:10px">CORTAR INPUTS</button><button class="green" onclick="sendHost('resumeInputs')" style="width:100%;margin-top:8px">Reanudar inputs</button><label class="small">Link de transmisión para versión con stream (Twitch / Kick / YouTube) - Solo PC</label><input id="streamUrlInput" maxlength="500" placeholder="Ej: https://www.twitch.tv/tu_canal"><button onclick="saveStreamUrl()" class="btn-primary" style="margin-top:8px">Guardar stream</button><button class="btn-ghost" onclick="clearStreamUrl()" style="margin-top:6px">Quitar stream</button><p class="small" style="margin:6px 0 0">En la versión <b>sin</b> stream no se muestra. En <b>index-stream.html</b> los espectadores lo ven incrustado arriba de los controles, solo en PC.</p>
-  <label class="small">Mensaje a la cola</label><input id="hostMessage" maxlength="140" placeholder="Mensaje"><button onclick="broadcastMsg()" class="btn-primary" style="margin-top:8px">Enviar mensaje</button><button class="btn-ghost" onclick="closeHost()" style="width:100%;margin-top:10px">Cerrar</button></div></div></div>
 <script>
 // === STREAM CONTROL - index.html ===
 // SIN OAuth. NO redirige a /ws/auth/twitch, /ws/auth/kick ni /ws/auth/youtube.
 // NO hay window.location a /auth/* en este archivo.
 // Flujo para las 3 plataformas igual: elegir plataforma -> escribir usuario -> aceptar reglas -> Entrar -> WS join.
-// Solo el panel streamer usa POST /auth-host con el codigo, nunca el espectador.
+// Este archivo es solo espectador. No contiene panel ni claves.
 // === CONFIGURACION DEL STREAMER - EDITAR ACA ===
-// SEGURIDAD: WORKER_URL NO es secreto (el navegador la necesita para conectar). El secreto es HOST_CODE y NUNCA va en este archivo.
+// La URL del Worker es publica: el navegador la necesita para conectar. Aca no hay claves ni contraseñas.
 const WORKER_URL = "wss://stream-control.23chupete23.workers.dev/ws";
 // ================================================
 function workerBase(){ return WORKER_URL.replace(/^wss:\/\//,'https://').replace(/^ws:\/\//,'http://').replace(/\/ws\/?$/,'').replace(/\/$/,''); }
@@ -327,52 +368,101 @@ function validateUser(p,raw){
   if(!clean(v)) return 'Nombre no permitido';
   return '';
 }
-let ws=null, platform="", myId=null, myName="", hostToken="", state={queue:[],currentPlayers:[],round:1,roundNumber:1,lastEvent:"",maxViewers:1,playerStay:{},queueMessage:"",bridgeConnected:false,streamUrl:""};
+let ws=null, platform="", myId=null, myName="", state={queue:[],currentPlayers:[],round:1,roundNumber:1,lastEvent:"",maxViewers:1,playerStay:{},queueMessage:"",bridgeConnected:false,streamUrl:"",chatUrl:""};
 let physOn=false;
 let reconnectToken=""; try{ reconnectToken=localStorage.getItem("sc_reconnect")||""; if(!reconnectToken){ reconnectToken=crypto.randomUUID(); localStorage.setItem("sc_reconnect", reconnectToken); } }catch{ reconnectToken=crypto.randomUUID(); }
-function focusGame(){ try{ const f=document.getElementById('streamFrame'); if(f) f.blur(); if(document.activeElement) document.activeElement.blur(); window.focus(); document.body.focus(); }catch{} }
-function streamEmbedUrl(raw){
-  const u=String(raw||"").trim(); if(!u) return "";
-  if(u.includes("/embed/") || u.includes("player.twitch.tv") || u.includes("player.kick.com")) return u;
+function togglePhys(){ physOn=!physOn; const b=document.getElementById('physBtn'); if(b) b.textContent=physOn?'🎮 Mando físico: ON':'🎮 Mando físico: OFF'; const s=document.getElementById('physStatus'); if(s) s.textContent=physOn?'Mando físico activo. Solo se lee cuando estás jugando.':'En PC, prendelo solo si querés jugar con tu mando físico. Si está en OFF, no se lee ningún mando físico.'; }
+
+
+
+function showMain(){ const l=document.getElementById('loginLayer'); if(l) l.classList.add('hidden'); const m=document.getElementById('mainLayout'); if(m) m.classList.remove('hidden'); }
+function showLogin(){ const l=document.getElementById('loginLayer'); if(l) l.classList.remove('hidden'); const m=document.getElementById('mainLayout'); if(m) m.classList.add('hidden'); }
+function streamEmbedUrl(u){
+  u=String(u||'').trim(); if(!u) return '';
   try{
-    const url=new URL(u);
+    const url=new URL(u, 'https://x.com');
     const host=url.hostname.toLowerCase();
-    if(host.includes("twitch.tv")){
-      const ch=url.pathname.split("/").filter(Boolean)[0]||"";
-      if(!ch) return "";
-      const parent=window.location.hostname||"localhost";
-      return "https://player.twitch.tv/?channel="+encodeURIComponent(ch)+"&parent="+encodeURIComponent(parent)+"&muted=false";
+    const path=url.pathname;
+    if(host.includes('twitch.tv')){
+      const ch=path.replace(/^\/+/,'').split('/')[0]; if(!ch) return '';
+      if(path.includes('/embed/')) return u;
+      return 'https://player.twitch.tv/?channel='+encodeURIComponent(ch)+'&parent='+location.hostname+'&muted=false';
     }
-    if(host.includes("kick.com")){
-      const ch=url.pathname.split("/").filter(Boolean)[0]||"";
-      if(!ch) return "";
-      return "https://player.kick.com/"+encodeURIComponent(ch);
+    if(host.includes('kick.com')){
+      const ch=path.replace(/^\/+/,'').split('/')[0]; if(!ch) return '';
+      if(path.includes('/embed/')||path.includes('chatroom')) return u;
+      return 'https://player.kick.com/'+encodeURIComponent(ch);
     }
-    if(host.includes("youtube.com") || host.includes("youtu.be")){
-      let id="";
-      if(host.includes("youtu.be")) id=url.pathname.split("/").filter(Boolean)[0]||"";
-      else if(url.searchParams.get("v")) id=url.searchParams.get("v");
-      else { const parts=url.pathname.split("/").filter(Boolean); if(parts[0]==="live"||parts[0]==="embed"||parts[0]==="shorts") id=parts[1]||""; }
-      if(!id) return "";
-      return "https://www.youtube.com/embed/"+encodeURIComponent(id)+"?autoplay=1";
+    if(host.includes('youtube.com')||host.includes('youtu.be')){
+      let vid=''; if(host.includes('youtu.be')) vid=path.replace('/',''); else vid=url.searchParams.get('v')||'';
+      if(path.startsWith('/live/')) vid=path.replace('/live/','').split('/')[0];
+      if(path.startsWith('/embed/')) return u;
+      if(vid) return 'https://www.youtube.com/embed/'+encodeURIComponent(vid)+'?autoplay=1&mute=0';
+      return u;
     }
-  }catch{ return ""; }
-  return u;
+    return u;
+  }catch{ return u; }
+}
+function chatEmbedUrl(u){
+  u=String(u||'').trim(); if(!u) return '';
+  try{
+    if(u.includes('/embed/')||u.includes('live_chat')||u.includes('chatroom')||u.includes('popout')) return u;
+    const url=new URL(u, 'https://x.com');
+    const host=url.hostname.toLowerCase(); const path=url.pathname;
+    if(host.includes('twitch.tv')){
+      const ch=path.replace(/^\/+/,'').split('/')[0]; if(!ch) return '';
+      return 'https://www.twitch.tv/embed/'+encodeURIComponent(ch)+'/chat?parent='+location.hostname+'&darkpopout';
+    }
+    if(host.includes('kick.com')){
+      const ch=path.replace(/^\/+/,'').split('/')[0]; if(!ch) return '';
+      return 'https://kick.com/'+encodeURIComponent(ch)+'/chatroom';
+    }
+    if(host.includes('youtube.com')||host.includes('youtu.be')){
+      let vid=''; if(host.includes('youtu.be')) vid=path.replace('/',''); else vid=url.searchParams.get('v')||'';
+      if(path.startsWith('/live/')) vid=path.replace('/live/','').split('/')[0];
+      if(vid) return 'https://www.youtube.com/live_chat?v='+encodeURIComponent(vid)+'&embed_domain='+location.hostname;
+      return u;
+    }
+    return u;
+  }catch{ return u; }
 }
 function renderStream(){
-  const empty=document.getElementById('streamEmpty'); const wrap=document.getElementById('streamFrameWrap'); const frame=document.getElementById('streamFrame');
-  if(!empty||!wrap||!frame) return;
-  const url=String(state.streamUrl||"").trim();
-  if(!url){ empty.classList.remove('hidden'); wrap.classList.add('hidden'); return; }
-  const embed=streamEmbedUrl(url);
-  if(!embed){ empty.textContent="Link de stream no válido. Pedile al streamer que ponga el link de Twitch / Kick / YouTube."; empty.classList.remove('hidden'); wrap.classList.add('hidden'); return; }
-  empty.classList.add('hidden'); wrap.classList.remove('hidden');
-  if(frame.getAttribute('data-src')!==embed){ frame.setAttribute('data-src', embed); frame.src=embed; }
+  const wrap=document.getElementById('streamFrameWrap'); if(!wrap) return;
+  const frame=document.getElementById('streamFrame'); const empty=document.getElementById('streamEmpty');
+  const url=streamEmbedUrl(state.streamUrl||'');
+  if(url){ if(frame){ if(frame.dataset.src!==url){ frame.dataset.src=url; frame.src=url; } frame.classList.remove('hidden'); } if(empty) empty.classList.add('hidden'); }
+  else { if(frame){ frame.classList.add('hidden'); frame.removeAttribute('src'); frame.dataset.src=''; } if(empty) empty.classList.remove('hidden'); }
 }
-function togglePhys(){ physOn=!physOn; const b=document.getElementById('physBtn'); if(b) b.textContent=physOn?'🎮 Mando físico: ON':'🎮 Mando físico: OFF'; const s=document.getElementById('physStatus'); if(s) s.textContent=physOn?'Mando físico activo. Solo se lee cuando estás jugando.':'En PC, prendelo solo si querés jugar con tu mando físico. Si está en OFF, no se lee ningún mando físico.'; }
-function saveStreamUrl(){ const v=document.getElementById('streamUrlInput').value.trim(); sendHost('setStreamUrl',{streamUrl:v}); }
-function clearStreamUrl(){ const el=document.getElementById('streamUrlInput'); if(el) el.value=''; sendHost('setStreamUrl',{streamUrl:''}); }
-let keys=new Set(), gpAxes=[0,0,0,0], gpBtns=Array(16).fill(false);
+function renderChat(){
+  const frame=document.getElementById('chatFrame'); const empty=document.getElementById('chatEmpty'); if(!frame) return;
+  const url=chatEmbedUrl(state.chatUrl||'');
+  if(url){ if(frame.dataset.src!==url){ frame.dataset.src=url; frame.src=url; } frame.classList.remove('hidden'); if(empty) empty.classList.add('hidden'); }
+  else { frame.classList.add('hidden'); frame.removeAttribute('src'); frame.dataset.src=''; if(empty) empty.classList.remove('hidden'); }
+}
+function focusGame(){ try{ const el=document.getElementById('focusGameBtn'); if(el) el.blur(); }catch{} window.focus(); document.body.focus(); }
+
+function authDescFor(p){
+  if(p==='twitch') return 'En esta página solo validamos tu nickname tal cual: 4 a 25 caracteres, letras, números y _. No te pedimos contraseña ni te logueás con Twitch acá. Tu cuenta real se verifica por fuera, en Twitch.';
+  if(p==='kick') return 'En esta página solo validamos tu nickname tal cual: 3 a 25 caracteres, letras, números y _. No te pedimos contraseña ni te logueás con Kick acá. Tu cuenta real se verifica por fuera, en Kick.';
+  if(p==='youtube') return 'En esta página solo validamos tu @ tal cual: 3 a 30 caracteres, letras, números, punto, guion y _. No te pedimos contraseña ni te logueás con Google acá. Tu cuenta real se verifica por fuera, en YouTube / Google.';
+  return 'Elegí una plataforma. En esta página solo validamos tu nickname tal cual, nada más. No pedimos contraseña.';
+}
+function refreshAuthInfo(){
+  try{
+    const desc=document.getElementById('authDesc'); if(desc) desc.textContent=authDescFor(platform);
+    const link=document.getElementById('authProfileLink'); if(!link) return;
+    const raw=(document.getElementById('userInput')?.value||'').trim();
+    if(!platform || !raw || validateUser(platform, raw)){
+      link.classList.add('hidden'); link.removeAttribute('href'); return;
+    }
+    let url='', label='';
+    if(platform==='twitch'){ url='https://www.twitch.tv/'+encodeURIComponent(raw); label='Ver mi perfil en Twitch → se abre fuera de esta página'; }
+    else if(platform==='kick'){ url='https://kick.com/'+encodeURIComponent(raw); label='Ver mi perfil en Kick → se abre fuera de esta página'; }
+    else if(platform==='youtube'){ const u=raw.replace(/^@/, ''); url='https://www.youtube.com/@'+encodeURIComponent(u); label='Ver mi perfil en YouTube → se abre fuera de esta página'; }
+    if(url){ link.href=url; link.textContent=label; link.classList.remove('hidden'); }
+    else { link.classList.add('hidden'); }
+  }catch{}
+}
 function setPlat(p){
   platform=p;
   document.getElementById('joinError').textContent='';
@@ -381,6 +471,7 @@ function setPlat(p){
   if(p==='youtube'){ inp.placeholder='@TuCanal'; document.getElementById('platHint').textContent='Ej: @TuCanal'; }
   else if(p==='twitch'){ inp.placeholder='tu_usuario'; document.getElementById('platHint').textContent='Twitch: 4 a 25 caracteres'; }
   else { inp.placeholder='tu_usuario'; document.getElementById('platHint').textContent='Kick: 3 a 25 caracteres'; }
+  refreshAuthInfo();
 }
 function connect(){
   ws=new WebSocket(WORKER_URL);
@@ -388,10 +479,10 @@ function connect(){
   ws.onmessage=e=>{ try{
     const d=JSON.parse(e.data);
     if(d.type==='state'){ state=d; render(); }
-    if(d.type==='joined'){ myId=d.id; myName=d.name; document.getElementById('joinError').textContent=''; if(d.restored) document.getElementById('joinError').textContent='Volviste a tu lugar (menos de 30s). Seguís jugando.'; }
+    if(d.type==='joined'){ myId=d.id; myName=d.name; document.getElementById('joinError').textContent=''; if(d.restored) document.getElementById('joinError').textContent='Volviste a tu lugar (menos de 30s). Seguís jugando.'; showMain(); }
     if(d.type==='yourTurn'){ document.getElementById('heading').textContent='Tu turno - Jugador '+d.playerNumber; }
     if(d.type==='turnEnd'){ document.getElementById('heading').textContent='En cola'; }
-    if(d.type==='error'){ document.getElementById('joinError').textContent=d.message; if(d.message==='No autorizado'||d.message==='Host no autorizado'){ hostToken=''; document.getElementById('hostLogin').classList.remove('hidden'); document.getElementById('hostPanel').classList.add('hidden'); document.getElementById('hostMsg').textContent='Sesión vencida. Volvé a poner el código.'; } }
+    if(d.type==='error'){ document.getElementById('joinError').textContent=d.message; }
     if(d.type==='queueMessage'){ const el=document.getElementById('queueMessage'); el.textContent=d.message; el.classList.remove('hidden'); }
     if(d.type==='hostMessage'){ const el=document.getElementById('queueMessage'); el.textContent=d.message; el.classList.remove('hidden'); }
   }catch{} };
@@ -403,12 +494,10 @@ function mkBtn(txt, cls, fn){ const b=document.createElement('button'); b.textCo
 function playerById(id){ return (state.queue||[]).find(p=>p.id===id); }
 
 function render(){
-  try{ renderStream(); }catch{}
   const round=state.roundNumber||state.round||1;
   const dot=document.getElementById('liveDot'); const lbl=document.getElementById('liveLabel');
   if(dot && lbl){ if(state.bridgeConnected){ dot.style.background='#34d399'; lbl.textContent='En vivo: '; } else { dot.style.background='#f87171'; lbl.textContent='Streamer desconectado — Esperando que inicie el control (iniciar.bat). '; } }
-  // Stream URL en panel streamer (si el host lo puso)
-  try{ const si=document.getElementById('streamUrlInput'); if(si && state.streamUrl && document.activeElement!==si) si.value=state.streamUrl; }catch{}
+  try{ renderStream(); renderChat(); }catch{}
   const rp=document.getElementById('roundInfo'); if(rp) rp.textContent='Ronda '+round+' • Jugando: '+(state.currentPlayers||[]).length+'/'+(state.maxViewers||1)+' espectadores + vos';
   const le=document.getElementById('lastEvent'); if(le) le.textContent=state.lastEvent||'';
   const qm=document.getElementById('queueMessage');
@@ -460,19 +549,6 @@ function render(){
   const myIdx2=(state.currentPlayers||[]).findIndex(id=>String(id)===String(myId));
   if(myIdx2>=0) document.getElementById('heading').textContent='Tu turno - Jugador '+(myIdx2+2);
   else if(myId) document.getElementById('heading').textContent='En cola';
-  // Panel host: mismo mapeo IDS -> datos, sin onclick con strings
-  const hc=document.getElementById('hostCurrent'); if(hc){ hc.innerHTML=''; (state.currentPlayers||[]).forEach((id,i)=>{
-    const p=playerById(id)||{id:id,name:'Jugador '+(i+2),platform:''};
-    const d=document.createElement('div'); d.className='player';
-    const b=document.createElement('b'); b.textContent='Jugador '+(i+2)+' - '+p.name; d.appendChild(b);
-    const wrap=document.createElement('span'); wrap.style.cssText='display:flex;gap:6px;flex-wrap:wrap';
-    wrap.appendChild(mkBtn('Sigue','btn-ghost',()=>setStay(p.id,true)));
-    wrap.appendChild(mkBtn('Sale al final','btn-ghost',()=>setStay(p.id,false)));
-    wrap.appendChild(mkBtn('Al final ya','btn-ghost',()=>kickToBack(p.id)));
-    wrap.appendChild(mkBtn('Banear','red',()=>banPlayer(p.id,p.platform,p.name)));
-    d.appendChild(wrap); hc.appendChild(d);
-  }); }
-  if(document.getElementById('maxViewers')) document.getElementById('maxViewers').value=String(state.maxViewers||1);
   updateVisualGamepad();
 }
 function updateVisualGamepad(){
@@ -556,29 +632,17 @@ function join(){
   // SIN redirect. Directo por WebSocket, igual para Twitch, Kick y YouTube.
   ws.send(JSON.stringify({type:'join',name,platform,platformUser:name,reconnectToken}));
 }
-function leave(){ if(!myId) return; try{ ws.send(JSON.stringify({type:'leave'})); }catch{} myId=null; myName=''; document.getElementById('heading').textContent='Entrar'; }
-function openHost(){document.getElementById('hostModal').classList.remove('hidden'); document.getElementById('hostModal').style.display='flex';}
-function closeHost(){document.getElementById('hostModal').classList.add('hidden'); document.getElementById('hostModal').style.display='none'; hostToken=''; document.getElementById('hostCode').value=''; document.getElementById('hostLogin').classList.remove('hidden'); document.getElementById('hostPanel').classList.add('hidden'); document.getElementById('hostMsg').textContent='';}
-async function authHost(){
-  const code=document.getElementById('hostCode').value.trim(); if(!code){ document.getElementById('hostMsg').textContent='Escribí el código.'; return; }
-  const base=workerBase();
-  try{
-    const r=await fetch(base+'/auth-host',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code})});
-    const j=await r.json().catch(()=>({})); document.getElementById('hostCode').value='';
-    if(r.ok&&j.ok&&j.hostToken){ hostToken=j.hostToken; document.getElementById('hostLogin').classList.add('hidden'); document.getElementById('hostPanel').classList.remove('hidden'); document.getElementById('hostMsg').textContent='Panel activo.'; }
-    else if(j.code==='NO_SECRET'){ document.getElementById('hostMsg').textContent='Worker sin código configurado. Hacé: wrangler secret put HOST_CODE y redeploy.'; }
-    else if(j.code==='RATE_LIMIT'){ document.getElementById('hostMsg').textContent='Demasiados intentos. Esperá 1 minuto.'; }
-    else if(r.status===401){ document.getElementById('hostMsg').textContent='Código incorrecto'; }
-    else { document.getElementById('hostMsg').textContent='No se pudo conectar con el Worker'; }
-  }catch{ document.getElementById('hostMsg').textContent='No se pudo conectar con el Worker'; }
-}
-function sendHost(action, extra={}){ if(!hostToken) return; ws.send(JSON.stringify({type:'host',hostToken,action,...extra,extra})); }
-function setMaxViewers(v){ sendHost('setMaxViewers',{maxViewers:Number(v)}); }
-function setStay(id, stay){ sendHost('setPlayerStay',{id,stay}); }
-function endRound(){ sendHost('endRound'); }
-function kickToBack(id){ sendHost('kickToBack',{id}); }
-function banPlayer(id, platform, name){ if(!confirm('¿Banear a '+name+'? No va a poder volver aunque cambie de nombre.')) return; sendHost('banPlayer',{id,platform,platformUser:name,name}); }
-function broadcastMsg(){ const m=document.getElementById('hostMessage').value.trim(); if(!m) return; sendHost('broadcast',{message:m}); document.getElementById('hostMessage').value=''; }
+function leave(){ if(!myId) return; try{ ws.send(JSON.stringify({type:'leave'})); }catch{} myId=null; myName=''; document.getElementById('heading').textContent='Entrar'; showLogin(); }
+
+
+
+
+
+
+
+
+
+
 function pressBtn(i){ gpBtns[i]=true; sendInput(); setTimeout(()=>{gpBtns[i]=false; sendInput();},150); }
 function sendInput(){ if(!myId||!ws||ws.readyState!==1) return; ws.send(JSON.stringify({type:'input',keys:[...keys],gamepad:{axes:gpAxes,buttons:gpBtns}})); }
 document.addEventListener('keydown',e=>{ if(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space','KeyE','KeyQ','KeyJ','KeyK','ShiftLeft','ShiftRight','Enter','KeyZ','KeyC','KeyX','KeyV','KeyB','KeyT','KeyF','KeyG','KeyH','Digit1','Digit2','Digit3','Digit4'].includes(e.code)){ if(e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return; if(e.repeat) return; keys.add(e.code); if(e.code==='Space') gpBtns[0]=true; if(e.code==='KeyK'||e.code==='KeyJ'||e.code==='ShiftLeft'||e.code==='ShiftRight') gpBtns[1]=true; if(e.code==='KeyE') gpBtns[2]=true; if(e.code==='KeyQ') gpBtns[3]=true; if(e.code==='KeyZ'||e.code==='Digit1') gpBtns[4]=true; if(e.code==='KeyC'||e.code==='Digit3') gpBtns[5]=true; if(e.code==='KeyX'||e.code==='Digit2') gpBtns[6]=true; if(e.code==='KeyV'||e.code==='Digit4') gpBtns[7]=true; if(e.code==='KeyB') gpBtns[8]=true; if(e.code==='Enter') gpBtns[9]=true; if(e.code==='ArrowUp') gpBtns[12]=true; if(e.code==='ArrowDown') gpBtns[13]=true; if(e.code==='ArrowLeft') gpBtns[14]=true; if(e.code==='ArrowRight') gpBtns[15]=true; updateKeys(); sendInput(); }});
@@ -614,30 +678,7 @@ setInterval(()=>{ try{
   const ps=document.getElementById('physStatus'); if(ps) ps.textContent='Mando físico conectado: '+String(gp.id||'Mando').slice(0,40)+' — Solo ves tus pulsaciones.';
 }catch{} },100);;
 
-// ---- Acceso oculto ADITIVO: no cambia diseño ni funciones existentes ----
-// El botón Streamer queda como estaba. Esto es una vía extra oculta.
-// La secuencia está en base64, no en texto plano.
-(function(){
-  var _d=function(s){ try{ return atob(s); }catch(e){ return s; } };
-  var _seq=_d("SE9TVA==").split(""); // decodifica en runtime
-  var _buf=[];
-  document.addEventListener('keydown',function(e){
-    try{
-      if(e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
-      if(e.ctrlKey||e.altKey||e.metaKey) return;
-      var k=(e.key||'').toUpperCase();
-      if(!/^[A-Z]$/.test(k)){ _buf=[]; return; }
-      _buf.push(k); if(_buf.length>_seq.length) _buf.shift();
-      if(_buf.join('')===_seq.join('')){ _buf=[]; openHost(); }
-    }catch(err){}
-  });
-  var _clicks=[];
-  var _px=document.getElementById('px');
-  if(_px) _px.addEventListener('click',function(){
-    var now=Date.now(); _clicks=_clicks.filter(function(t){ return now-t<900; }); _clicks.push(now);
-    if(_clicks.length>=3){ _clicks=[]; openHost(); }
-  });
-})();
+try{ const _ui=document.getElementById('userInput'); if(_ui) _ui.addEventListener('input', refreshAuthInfo); }catch{}
 try{ initTouch(); }catch{} connect(); setPlat('twitch');
 
 document.addEventListener('fullscreenchange',()=>{ if(!document.fullscreenElement){ document.body.classList.remove('pad-full'); try{ const fb=document.getElementById('padFullBtn'); if(fb) fb.textContent='⛶ Pantalla completa'; }catch{} } });
