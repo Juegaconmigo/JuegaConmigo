@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Stream Control - Con Stream</title><meta name='stream-version' content='con-stream'>
 <title>STREAM CONTROL</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Chakra+Petch:wght@600;700&display=swap" rel="stylesheet">
@@ -109,6 +110,12 @@ body.pad-full .abxy-btn{width:56px;height:56px;font-size:14px}
 @media (max-width:640px){
   .pad-grid{grid-template-columns:1fr 1fr}
 }
+
+/* Versión con stream: solo en PC. En celu se oculta para que no tape los controles. */
+#streamSection{ display:block; }
+#streamFrameWrap{ position:relative; width:100%; aspect-ratio:16/9; background:#000; border-radius:16px; overflow:hidden; border:1px solid rgba(255,255,255,.15); }
+#streamFrameWrap iframe{ width:100%; height:100%; border:0; }
+@media (max-width: 768px){ #streamSection{ display:none!important; } }
 </style></head><body>
 <div style="pointer-events:none;position:fixed;inset:0;overflow:hidden;z-index:0"><div style="position:absolute;top:-96px;left:8%;width:320px;height:320px;border-radius:999px;background:rgba(124,58,237,.25);filter:blur(100px)"></div><div style="position:absolute;top:420px;right:-80px;width:300px;height:300px;border-radius:999px;background:rgba(6,182,212,.2);filter:blur(100px)"></div></div>
 <header><div style="max-width:48rem;margin:0 auto;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px"><p class="font-display" style="font-weight:700;letter-spacing:.18em;font-size:15px;margin:0">STREAM <span style="color:#67e8f9">CONTROL</span></p><span style="display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:999px;padding:6px 12px;font-size:12px;font-weight:600"><span class="live-dot" style="width:8px;height:8px;border-radius:999px;background:#34d399;display:inline-block"></span>EN VIVO</span></div></header>
@@ -123,6 +130,16 @@ body.pad-full .abxy-btn{width:56px;height:56px;font-size:14px}
   <div id="queueMessage" class="msg hidden" style="text-align:left"></div>
   <p id="inputsPaused" class="hidden" style="font-size:14px;font-weight:700;color:#fda4af;margin:12px 0 0">Inputs en pausa.</p>
   <p id="queuePaused" class="hidden" style="font-size:14px;color:#fcd34d;margin:6px 0 0">Cola en pausa.</p>
+</section>
+<section id="streamSection" class="glass" style="border-radius:24px;padding:16px" aria-label="Ver stream">
+  <h2 class="font-display" style="font-size:20px;font-weight:700;margin:0">📺 Ver stream</h2>
+  <p class="small" style="margin:6px 0 12px">Mirá el stream acá mismo y jugá sin tener la página sobre el stream. Solo en PC. Si el stream no carga, miralo en Twitch / Kick / YouTube en otra pestaña.</p>
+  <div id="streamEmpty" style="font-size:14px;opacity:.8;background:rgba(0,0,0,.3);border-radius:12px;padding:16px;text-align:center">El streamer todavía no puso el link de la transmisión.</div>
+  <div id="streamFrameWrap" class="hidden">
+    <iframe id="streamFrame" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>
+  </div>
+  <button type="button" onclick="focusGame()" style="width:100%;margin-top:10px;background:#8b5cf6;border:0;border-radius:12px;padding:12px 16px;font-weight:800;color:#fff;cursor:pointer">🎮 Click acá para tomar control (si tocaste el video, el teclado queda en el video)</button>
+  <p class="small" style="margin:8px 0 0">Si usás teclado, después de tocar el video hacé click acá o en los controles para que el teclado vuelva a la página. El mando físico y el táctil no necesitan esto.</p>
 </section>
 <section id="joinCard" class="glass" style="border-radius:24px;padding:20px">
   <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px" role="group" aria-label="Elegí tu plataforma">
@@ -145,7 +162,7 @@ body.pad-full .abxy-btn{width:56px;height:56px;font-size:14px}
   </div>
   <p id="joinError" role="alert" style="color:#fda4af;font-size:14px;min-height:18px;margin:8px 0 0"></p>
   <button onclick="join()" class="btn-primary" style="margin-top:8px">Entrar</button>
-  <p class="small" style="text-align:center;margin:10px 0 0">Versión <b>sin stream incrustado</b> — Si querés ver el stream adentro de la página, usá index-stream.html (solo PC).</p><p class="small" style="text-align:center;margin:6px 0 0">Sin login de Twitch / Kick / YouTube. Solo escribís tu usuario de la plataforma que elegiste.</p>
+  <p class="small" style="text-align:center;margin:10px 0 0">Versión <b>con stream incrustado</b> — Solo PC. Si querés sin stream, usá index.html.</p><p class="small" style="text-align:center;margin:6px 0 0">Sin login de Twitch / Kick / YouTube. Solo escribís tu usuario de la plataforma que elegiste.</p>
   <p class="small" style="text-align:center;margin:6px 0 0">Si cerrás la página y volvés en menos de 30s, seguís en tu lugar. Si tardás más, vas al final de la cola.</p>
 </section>
 <section class="glass" style="border-radius:24px;padding:20px" aria-label="Cola">
@@ -313,6 +330,45 @@ function validateUser(p,raw){
 let ws=null, platform="", myId=null, myName="", hostToken="", state={queue:[],currentPlayers:[],round:1,roundNumber:1,lastEvent:"",maxViewers:1,playerStay:{},queueMessage:"",bridgeConnected:false,streamUrl:""};
 let physOn=false;
 let reconnectToken=""; try{ reconnectToken=localStorage.getItem("sc_reconnect")||""; if(!reconnectToken){ reconnectToken=crypto.randomUUID(); localStorage.setItem("sc_reconnect", reconnectToken); } }catch{ reconnectToken=crypto.randomUUID(); }
+function focusGame(){ try{ const f=document.getElementById('streamFrame'); if(f) f.blur(); if(document.activeElement) document.activeElement.blur(); window.focus(); document.body.focus(); }catch{} }
+function streamEmbedUrl(raw){
+  const u=String(raw||"").trim(); if(!u) return "";
+  if(u.includes("/embed/") || u.includes("player.twitch.tv") || u.includes("player.kick.com")) return u;
+  try{
+    const url=new URL(u);
+    const host=url.hostname.toLowerCase();
+    if(host.includes("twitch.tv")){
+      const ch=url.pathname.split("/").filter(Boolean)[0]||"";
+      if(!ch) return "";
+      const parent=window.location.hostname||"localhost";
+      return "https://player.twitch.tv/?channel="+encodeURIComponent(ch)+"&parent="+encodeURIComponent(parent)+"&muted=false";
+    }
+    if(host.includes("kick.com")){
+      const ch=url.pathname.split("/").filter(Boolean)[0]||"";
+      if(!ch) return "";
+      return "https://player.kick.com/"+encodeURIComponent(ch);
+    }
+    if(host.includes("youtube.com") || host.includes("youtu.be")){
+      let id="";
+      if(host.includes("youtu.be")) id=url.pathname.split("/").filter(Boolean)[0]||"";
+      else if(url.searchParams.get("v")) id=url.searchParams.get("v");
+      else { const parts=url.pathname.split("/").filter(Boolean); if(parts[0]==="live"||parts[0]==="embed"||parts[0]==="shorts") id=parts[1]||""; }
+      if(!id) return "";
+      return "https://www.youtube.com/embed/"+encodeURIComponent(id)+"?autoplay=1";
+    }
+  }catch{ return ""; }
+  return u;
+}
+function renderStream(){
+  const empty=document.getElementById('streamEmpty'); const wrap=document.getElementById('streamFrameWrap'); const frame=document.getElementById('streamFrame');
+  if(!empty||!wrap||!frame) return;
+  const url=String(state.streamUrl||"").trim();
+  if(!url){ empty.classList.remove('hidden'); wrap.classList.add('hidden'); return; }
+  const embed=streamEmbedUrl(url);
+  if(!embed){ empty.textContent="Link de stream no válido. Pedile al streamer que ponga el link de Twitch / Kick / YouTube."; empty.classList.remove('hidden'); wrap.classList.add('hidden'); return; }
+  empty.classList.add('hidden'); wrap.classList.remove('hidden');
+  if(frame.getAttribute('data-src')!==embed){ frame.setAttribute('data-src', embed); frame.src=embed; }
+}
 function togglePhys(){ physOn=!physOn; const b=document.getElementById('physBtn'); if(b) b.textContent=physOn?'🎮 Mando físico: ON':'🎮 Mando físico: OFF'; const s=document.getElementById('physStatus'); if(s) s.textContent=physOn?'Mando físico activo. Solo se lee cuando estás jugando.':'En PC, prendelo solo si querés jugar con tu mando físico. Si está en OFF, no se lee ningún mando físico.'; }
 function saveStreamUrl(){ const v=document.getElementById('streamUrlInput').value.trim(); sendHost('setStreamUrl',{streamUrl:v}); }
 function clearStreamUrl(){ const el=document.getElementById('streamUrlInput'); if(el) el.value=''; sendHost('setStreamUrl',{streamUrl:''}); }
@@ -347,6 +403,7 @@ function mkBtn(txt, cls, fn){ const b=document.createElement('button'); b.textCo
 function playerById(id){ return (state.queue||[]).find(p=>p.id===id); }
 
 function render(){
+  try{ renderStream(); }catch{}
   const round=state.roundNumber||state.round||1;
   const dot=document.getElementById('liveDot'); const lbl=document.getElementById('liveLabel');
   if(dot && lbl){ if(state.bridgeConnected){ dot.style.background='#34d399'; lbl.textContent='En vivo: '; } else { dot.style.background='#f87171'; lbl.textContent='Streamer desconectado — Esperando que inicie el control (iniciar.bat). '; } }
