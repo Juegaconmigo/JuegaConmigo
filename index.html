@@ -129,7 +129,7 @@ body.pad-full .abxy-btn{width:56px;height:56px;font-size:14px}
 }
 </style></head><body>
 <div style="pointer-events:none;position:fixed;inset:0;overflow:hidden;z-index:0"><div style="position:absolute;top:-96px;left:8%;width:320px;height:320px;border-radius:999px;background:rgba(124,58,237,.18);filter:blur(100px)"></div><div style="position:absolute;top:420px;right:-80px;width:300px;height:300px;border-radius:999px;background:rgba(6,182,212,.14);filter:blur(100px)"></div></div>
-<header><div style="max-width:1500px;margin:0 auto;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px"><p class="font-display" style="font-weight:700;letter-spacing:.18em;font-size:15px;margin:0">STREAM <span style="color:#67e8f9">CONTROL</span></p><span style="display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:999px;padding:6px 12px;font-size:12px;font-weight:600"><span class="live-dot" style="width:8px;height:8px;border-radius:999px;background:#34d399;display:inline-block"></span>EN VIVO</span></div></header>
+<header><div style="max-width:1500px;margin:0 auto;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px"><p class="font-display" style="font-weight:700;letter-spacing:.18em;font-size:15px;margin:0">STREAM <span style="color:#67e8f9">CONTROL</span></p><span style="display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:999px;padding:6px 12px;font-size:12px;font-weight:600"><span id="headerLiveDot" class="live-dot" style="width:8px;height:8px;border-radius:999px;background:#f87171;display:inline-block"></span><span id="headerLiveLabel">DESCONECTADO</span></span></div></header>
 <div id="loginLayer">
   <section id="joinCard" class="glass login-card" style="border-radius:24px;padding:22px">
     <div style="text-align:center;margin-bottom:14px"><p class="font-display" style="font-size:26px;font-weight:700;margin:0">Entrar <span class="neon-text">a jugar</span></p><p class="small" style="margin:6px 0 0;font-size:13px">Elegí tu plataforma y tu usuario. Sin contraseñas.</p></div>
@@ -158,9 +158,9 @@ body.pad-full .abxy-btn{width:56px;height:56px;font-size:14px}
       </ul>
       <label style="margin-top:12px;display:flex;gap:10px;font-size:14px;cursor:pointer"><input type="checkbox" id="terms" style="width:16px;height:16px;margin:2px 0 0;accent-color:#8b5cf6;flex-shrink:0"><span>Acepto los términos</span></label>
     </div>
-    <p id="joinError" role="alert" style="color:#fda4af;font-size:14px;min-height:18px;margin:8px 0 0"></p>
+    <p id="joinBlocked" class="hidden" style="background:#f8717122;border:1px solid #f8717155;border-radius:12px;padding:10px;margin:10px 0 0;font-size:14px">El control todavía no está en vivo. Esperá a que el streamer lo inicie para entrar.</p><p id="joinError" role="alert" style="color:#fda4af;font-size:14px;min-height:18px;margin:8px 0 0"></p>
     <button onclick="join()" class="btn-primary" style="margin-top:8px">Entrar</button>
-    <p class="small" style="text-align:center;margin:12px 0 0">Si cerrás la página y volvés en menos de 30s, seguís en tu lugar. Si tardás más, vas al final de la cola.</p>
+    <p class="small" style="text-align:center;margin:12px 0 0">Si estás jugando y se corta, tenés 30s para volver a tu mando. Si estás en espera y salís, se libera tu lugar y al volver vas al final.</p>
     <p class="small" style="text-align:center;margin:6px 0 0"><span id="status">Conectando…</span></p>
   </section>
 </div>
@@ -496,7 +496,7 @@ function playerById(id){ return (state.queue||[]).find(p=>p.id===id); }
 function render(){
   const round=state.roundNumber||state.round||1;
   const dot=document.getElementById('liveDot'); const lbl=document.getElementById('liveLabel');
-  if(dot && lbl){ if(state.bridgeConnected){ dot.style.background='#34d399'; lbl.textContent='En vivo: '; } else { dot.style.background='#f87171'; lbl.textContent='Streamer desconectado — Esperando que inicie el control (iniciar.bat). '; } }
+  if(dot && lbl){ if(state.bridgeConnected){ dot.style.background='#34d399'; lbl.textContent='En vivo'; } else { dot.style.background='#f87171'; lbl.textContent='Desconectado — Esperando que inicie el control.'; } const hDot=document.getElementById('headerLiveDot'); const hLbl=document.getElementById('headerLiveLabel'); if(hDot && hLbl){ if(state.bridgeConnected){ hDot.style.background='#34d399'; hLbl.textContent='EN VIVO'; } else { hDot.style.background='#f87171'; hLbl.textContent='DESCONECTADO'; } } const jb=document.getElementById('joinBlocked'); if(jb){ if(state.bridgeConnected) jb.classList.add('hidden'); else jb.classList.remove('hidden'); } }
   try{ renderStream(); renderChat(); }catch{}
   const rp=document.getElementById('roundInfo'); if(rp) rp.textContent='Ronda '+round+' • Jugando: '+(state.currentPlayers||[]).length+'/'+(state.maxViewers||1)+' espectadores + vos';
   const le=document.getElementById('lastEvent'); if(le) le.textContent=state.lastEvent||'';
@@ -601,7 +601,7 @@ function initTouch(){
     const idx=Number(btn.getAttribute('data-touch-btn'));
     const keysAttr=btn.getAttribute('data-touch-keys')||''; const extraKeys=keysAttr?keysAttr.split(',').filter(Boolean):[];
     // Como antes: manda mando virtual + teclas. Así el juego lo registra aunque no lea mando.
-    // El puente inyecta teclas solo si INYECTAR_TECLADO=True, y el mando virtual va siempre al jugador que le tocó (2/3/4), nunca al mando físico del streamer (Jugador 1).
+    // El control inyecta teclas solo si está activado, y el mando virtual va siempre al jugador que le tocó (2/3/4), nunca al mando físico del streamer (Jugador 1).
     const down=(e)=>{ try{ e.preventDefault(); e.stopPropagation(); if(btn.setPointerCapture) try{btn.setPointerCapture(e.pointerId);}catch{} }catch{} gpBtns[idx]=true; extraKeys.forEach(k=>keys.add(k)); updateKeysFromTouch(); updateVisualGamepad(); sendInput(); btn.classList.add('on'); btn.style.background='#22d3ee'; btn.style.color='#000'; };
     const up=(e)=>{ try{ if(e) e.preventDefault(); }catch{} gpBtns[idx]=false; extraKeys.forEach(k=>keys.delete(k)); updateKeysFromTouch(); updateVisualGamepad(); sendInput(); btn.classList.remove('on'); btn.style.background=''; btn.style.color=''; };
     btn.addEventListener('pointerdown', down); btn.addEventListener('pointerup', up); btn.addEventListener('pointercancel', up); btn.addEventListener('pointerleave', up);
@@ -630,6 +630,7 @@ function join(){
   if(err){ document.getElementById('joinError').textContent=err; return; }
   if(!document.getElementById('terms').checked){ document.getElementById('joinError').textContent='Tenés que aceptar las reglas'; return; }
   if(myId){ document.getElementById('joinError').textContent='Ya estás en la cola'; return; }
+  if(!state.bridgeConnected){ document.getElementById('joinError').textContent='El control todavía no está en vivo. Esperá a que el streamer lo inicie.'; return; }
   if(!ws||ws.readyState!==1){ document.getElementById('joinError').textContent='Todavía no conectado, esperá un segundo y probá de nuevo'; return; }
   const name=formatHandle(platform, raw);
   // SIN redirect. Directo por WebSocket, igual para Twitch, Kick y YouTube.
