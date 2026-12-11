@@ -365,9 +365,13 @@ function validateUser(p,raw){
   return '';
 }
 let ws=null, platform="", myId=null, myName="", state={queue:[],currentPlayers:[],round:1,roundNumber:1,lastEvent:"",maxViewers:1,playerStay:{},queueMessage:"",bridgeConnected:false,streamUrl:"",chatUrl:""};
+let keys=new Set(), gpAxes=[0,0,0,0], gpBtns=Array(16).fill(false);
 let physOn=false;
+let physStickActive=false;
+let touchHeldBtns=new Set();
+let stickPointerId=null, stickRPointerId=null;
 let reconnectToken=""; try{ reconnectToken=localStorage.getItem("sc_reconnect")||""; if(!reconnectToken){ reconnectToken=crypto.randomUUID(); localStorage.setItem("sc_reconnect", reconnectToken); } }catch{ reconnectToken=crypto.randomUUID(); }
-function togglePhys(){ physOn=!physOn; const b=document.getElementById('physBtn'); if(b) b.textContent=physOn?'🎮 Mando físico: ON':'🎮 Mando físico: OFF'; const s=document.getElementById('physStatus'); if(s) s.textContent=physOn?'Mando físico activo. Solo se lee cuando estás jugando.':'En PC, prendelo solo si querés jugar con tu mando físico. Si está en OFF, no se lee ningún mando físico.'; }
+function togglePhys(){ physOn=!physOn; const b=document.getElementById('physBtn'); if(b) b.textContent=physOn?'🎮 Mando físico: ON':'🎮 Mando físico: OFF'; const s=document.getElementById('physStatus'); if(s) s.textContent=physOn?'Mando físico activo. Detectando mandos en esta PC — solo se lee cuando estás jugando.':'En PC, prendelo solo si querés jugar con tu mando físico. Si está en OFF, no se lee ningún mando físico.'; if(!physOn){ physStickActive=false; try{updateKeys();}catch{} } }
 
 
 
@@ -448,7 +452,7 @@ function setPlat(p){
 }
 function connect(){
   ws=new WebSocket(WORKER_URL);
-  ws.onopen=()=>{ document.getElementById('status').textContent='Conectado'; try{ ws.send(JSON.stringify({type:'sync'})); }catch{} /* FIX: NUNCA auto-unirse al reconectar. El .bat solo reconoce DESPUES de que el usuario vuelve a escribir su nickname y apreta Entrar. */ };
+  ws.onopen=()=>{ document.getElementById('status').textContent='Conectado'; try{ ws.send(JSON.stringify({type:'sync'})); }catch{} /* FIX: NUNCA auto-unirse al reconectar. El host solo reconoce DESPUES de que el usuario vuelve a escribir su nickname y apreta Entrar. */ };
   ws.onmessage=e=>{ try{
     const d=JSON.parse(e.data);
     if(d.type==='state'){ state=d; render(); }
@@ -587,27 +591,29 @@ function initTouch(){
     const keysAttr=btn.getAttribute('data-touch-keys')||''; const extraKeys=keysAttr?keysAttr.split(',').filter(Boolean):[];
     // Como antes: manda mando virtual + teclas. Así el juego lo registra aunque no lea mando.
     // El puente inyecta teclas solo si INYECTAR_TECLADO=True, y el mando virtual va siempre al jugador que le tocó (2/3/4), nunca al mando físico del streamer (Jugador 1).
-    const down=(e)=>{ try{ e.preventDefault(); e.stopPropagation(); if(btn.setPointerCapture) try{btn.setPointerCapture(e.pointerId);}catch{} }catch{} gpBtns[idx]=true; extraKeys.forEach(k=>keys.add(k)); updateKeysFromTouch(); updateVisualGamepad(); sendInput(); btn.classList.add('on'); btn.style.background='#22d3ee'; btn.style.color='#000'; };
-    const up=(e)=>{ try{ if(e) e.preventDefault(); }catch{} gpBtns[idx]=false; extraKeys.forEach(k=>keys.delete(k)); updateKeysFromTouch(); updateVisualGamepad(); sendInput(); btn.classList.remove('on'); btn.style.background=''; btn.style.color=''; };
-    btn.addEventListener('pointerdown', down); btn.addEventListener('pointerup', up); btn.addEventListener('pointercancel', up); btn.addEventListener('pointerleave', up);
+    let btnPointerId=null;
+    const down=(e)=>{ if(btnPointerId!==null) return; try{ e.preventDefault(); e.stopPropagation(); if(btn.setPointerCapture) try{btn.setPointerCapture(e.pointerId);}catch{} }catch{} btnPointerId=e.pointerId; touchHeldBtns.add(idx); gpBtns[idx]=true; extraKeys.forEach(k=>keys.add(k)); updateKeysFromTouch(); updateVisualGamepad(); sendInput(); btn.classList.add('on'); btn.style.background='#22d3ee'; btn.style.color='#000'; };
+    const up=(e)=>{ if(e && e.pointerId!=null && btnPointerId!==null && e.pointerId!==btnPointerId) return; try{ if(e) e.preventDefault(); }catch{} btnPointerId=null; touchHeldBtns.delete(idx); gpBtns[idx]=false; extraKeys.forEach(k=>keys.delete(k)); updateKeysFromTouch(); updateVisualGamepad(); sendInput(); btn.classList.remove('on'); btn.style.background=''; btn.style.color=''; };
+    const lost=(e)=>{ if(e && e.pointerId!=null && btnPointerId!==null && e.pointerId!==btnPointerId) return; btnPointerId=null; touchHeldBtns.delete(idx); gpBtns[idx]=false; extraKeys.forEach(k=>keys.delete(k)); updateKeysFromTouch(); updateVisualGamepad(); sendInput(); btn.classList.remove('on'); btn.style.background=''; btn.style.color=''; };
+    btn.addEventListener('pointerdown', down); btn.addEventListener('pointerup', up); btn.addEventListener('pointercancel', up); btn.addEventListener('lostpointercapture', lost);
     btn.addEventListener('contextmenu', e=>{ e.preventDefault(); return false; });
   });
   const stick=document.getElementById('touchStick'); const dot=document.getElementById('touchDot'); if(stick&&dot){
     const move=(e)=>{ try{ e.preventDefault(); }catch{} const r=stick.getBoundingClientRect(); let x=((e.clientX-(r.left+r.width/2))/(r.width/2)); let y=((e.clientY-(r.top+r.height/2))/(r.height/2)); x=Math.max(-1,Math.min(1,x)); y=Math.max(-1,Math.min(1,y)); gpAxes[0]=x; gpAxes[1]=y; dot.style.left='calc(50% + '+(x*28)+'px - 18px)'; dot.style.top='calc(50% + '+(y*28)+'px - 18px)'; sendInput(); updateVisualGamepad(); };
-    stick.addEventListener('pointerdown', (e)=>{ try{ e.preventDefault(); stick.setPointerCapture(e.pointerId); }catch{} touchStickActive=true; move(e); });
-    stick.addEventListener('pointermove', (e)=>{ if(e.buttons>0) move(e); });
-    const end=(e)=>{ try{ if(e) e.preventDefault(); }catch{} touchStickActive=false; gpAxes[0]=0; gpAxes[1]=0; dot.style.left='calc(50% - 18px)'; dot.style.top='calc(50% - 18px)'; updateVisualGamepad(); sendInput(); };
-    stick.addEventListener('pointerup', end); stick.addEventListener('pointercancel', end);
+    stick.addEventListener('pointerdown', (e)=>{ if(stickPointerId!==null) return; try{ e.preventDefault(); stick.setPointerCapture(e.pointerId); }catch{} stickPointerId=e.pointerId; touchStickActive=true; move(e); });
+    stick.addEventListener('pointermove', (e)=>{ if(e.pointerId!==stickPointerId) return; move(e); });
+    const end=(e)=>{ if(e && e.pointerId!=null && stickPointerId!==null && e.pointerId!==stickPointerId) return; try{ if(e) e.preventDefault(); }catch{} stickPointerId=null; touchStickActive=false; gpAxes[0]=0; gpAxes[1]=0; dot.style.left='calc(50% - 18px)'; dot.style.top='calc(50% - 18px)'; updateVisualGamepad(); sendInput(); };
+    stick.addEventListener('pointerup', end); stick.addEventListener('pointercancel', end); stick.addEventListener('lostpointercapture', end);
   }
   const stickR=document.getElementById('touchStickR'); const dotR=document.getElementById('touchDotR'); if(stickR&&dotR){
     const moveR=(e)=>{ try{ e.preventDefault(); }catch{} const r=stickR.getBoundingClientRect(); let x=((e.clientX-(r.left+r.width/2))/(r.width/2)); let y=((e.clientY-(r.top+r.height/2))/(r.height/2)); x=Math.max(-1,Math.min(1,x)); y=Math.max(-1,Math.min(1,y)); gpAxes[2]=x; gpAxes[3]=y; dotR.style.left='calc(50% + '+(x*28)+'px - 18px)'; dotR.style.top='calc(50% + '+(y*28)+'px - 18px)'; sendInput(); updateVisualGamepad(); };
-    stickR.addEventListener('pointerdown', (e)=>{ try{ e.preventDefault(); stickR.setPointerCapture(e.pointerId); }catch{} touchRightActive=true; moveR(e); });
-    stickR.addEventListener('pointermove', (e)=>{ if(e.buttons>0) moveR(e); });
-    const endR=(e)=>{ try{ if(e) e.preventDefault(); }catch{} touchRightActive=false; gpAxes[2]=0; gpAxes[3]=0; dotR.style.left='calc(50% - 18px)'; dotR.style.top='calc(50% - 18px)'; updateVisualGamepad(); sendInput(); };
-    stickR.addEventListener('pointerup', endR); stickR.addEventListener('pointercancel', endR);
+    stickR.addEventListener('pointerdown', (e)=>{ if(stickRPointerId!==null) return; try{ e.preventDefault(); stickR.setPointerCapture(e.pointerId); }catch{} stickRPointerId=e.pointerId; touchRightActive=true; moveR(e); });
+    stickR.addEventListener('pointermove', (e)=>{ if(e.pointerId!==stickRPointerId) return; moveR(e); });
+    const endR=(e)=>{ if(e && e.pointerId!=null && stickRPointerId!==null && e.pointerId!==stickRPointerId) return; try{ if(e) e.preventDefault(); }catch{} stickRPointerId=null; touchRightActive=false; gpAxes[2]=0; gpAxes[3]=0; dotR.style.left='calc(50% - 18px)'; dotR.style.top='calc(50% - 18px)'; updateVisualGamepad(); sendInput(); };
+    stickR.addEventListener('pointerup', endR); stickR.addEventListener('pointercancel', endR); stickR.addEventListener('lostpointercapture', endR);
   }
 }
-function updateKeysFromTouch(){ let x=(keys.has('KeyD')?1:0)-(keys.has('KeyA')?1:0); let y=(keys.has('KeyS')?1:0)-(keys.has('KeyW')?1:0); if(!touchStickActive){ gpAxes[0]=x; gpAxes[1]=y; } }
+function updateKeysFromTouch(){ let x=(keys.has('KeyD')?1:0)-(keys.has('KeyA')?1:0); let y=(keys.has('KeyS')?1:0)-(keys.has('KeyW')?1:0); if(!touchStickActive && !physStickActive){ gpAxes[0]=x; gpAxes[1]=y; } }
 
 function join(){
   if(!state.bridgeConnected){ document.getElementById('joinError').textContent='Desconectado. Esperá a que el streamer esté en vivo.'; return; }
@@ -634,38 +640,47 @@ function leave(){ if(!myId) return; try{ ws.send(JSON.stringify({type:'leave'}))
 
 function pressBtn(i){ gpBtns[i]=true; sendInput(); setTimeout(()=>{gpBtns[i]=false; sendInput();},150); }
 function sendInput(){ if(!myId||!ws||ws.readyState!==1) return; ws.send(JSON.stringify({type:'input',keys:[...keys],gamepad:{axes:gpAxes,buttons:gpBtns}})); }
-document.addEventListener('keydown',e=>{ if(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space','KeyE','KeyQ','KeyJ','KeyK','ShiftLeft','ShiftRight','Enter','KeyZ','KeyC','KeyX','KeyV','KeyB','KeyT','KeyF','KeyG','KeyH','Digit1','Digit2','Digit3','Digit4'].includes(e.code)){ if(e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return; if(e.repeat) return; keys.add(e.code); if(e.code==='Space') gpBtns[0]=true; if(e.code==='KeyK'||e.code==='KeyJ'||e.code==='ShiftLeft'||e.code==='ShiftRight') gpBtns[1]=true; if(e.code==='KeyE') gpBtns[2]=true; if(e.code==='KeyQ') gpBtns[3]=true; if(e.code==='KeyZ'||e.code==='Digit1') gpBtns[4]=true; if(e.code==='KeyC'||e.code==='Digit3') gpBtns[5]=true; if(e.code==='KeyX'||e.code==='Digit2') gpBtns[6]=true; if(e.code==='KeyV'||e.code==='Digit4') gpBtns[7]=true; if(e.code==='KeyB') gpBtns[8]=true; if(e.code==='Enter') gpBtns[9]=true; if(e.code==='ArrowUp') gpBtns[12]=true; if(e.code==='ArrowDown') gpBtns[13]=true; if(e.code==='ArrowLeft') gpBtns[14]=true; if(e.code==='ArrowRight') gpBtns[15]=true; updateKeys(); sendInput(); }});
+document.addEventListener('keydown',e=>{ if(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space','KeyE','KeyQ','KeyJ','KeyK','ShiftLeft','ShiftRight','Enter','KeyZ','KeyC','KeyX','KeyV','KeyB','KeyT','KeyF','KeyG','KeyH','Digit1','Digit2','Digit3','Digit4'].includes(e.code)){ if(e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return; if(e.target && e.target.tagName==='BUTTON' && (e.code==='Space'||e.code==='Enter')){ try{ e.preventDefault(); e.target.blur(); }catch{} } if(e.repeat) return; keys.add(e.code); if(e.code==='Space') gpBtns[0]=true; if(e.code==='KeyK'||e.code==='KeyJ'||e.code==='ShiftLeft'||e.code==='ShiftRight') gpBtns[1]=true; if(e.code==='KeyE') gpBtns[2]=true; if(e.code==='KeyQ') gpBtns[3]=true; if(e.code==='KeyZ'||e.code==='Digit1') gpBtns[4]=true; if(e.code==='KeyC'||e.code==='Digit3') gpBtns[5]=true; if(e.code==='KeyX'||e.code==='Digit2') gpBtns[6]=true; if(e.code==='KeyV'||e.code==='Digit4') gpBtns[7]=true; if(e.code==='KeyB') gpBtns[8]=true; if(e.code==='Enter') gpBtns[9]=true; if(e.code==='ArrowUp') gpBtns[12]=true; if(e.code==='ArrowDown') gpBtns[13]=true; if(e.code==='ArrowLeft') gpBtns[14]=true; if(e.code==='ArrowRight') gpBtns[15]=true; updateKeys(); sendInput(); }});
 document.addEventListener('keyup',e=>{ keys.delete(e.code); if(e.code==='Space') gpBtns[0]=false; if(e.code==='KeyK'||e.code==='KeyJ'||e.code==='ShiftLeft'||e.code==='ShiftRight') gpBtns[1]=false; if(e.code==='KeyE') gpBtns[2]=false; if(e.code==='KeyQ') gpBtns[3]=false; if(e.code==='KeyZ'||e.code==='Digit1') gpBtns[4]=false; if(e.code==='KeyC'||e.code==='Digit3') gpBtns[5]=false; if(e.code==='KeyX'||e.code==='Digit2') gpBtns[6]=false; if(e.code==='KeyV'||e.code==='Digit4') gpBtns[7]=false; if(e.code==='KeyB') gpBtns[8]=false; if(e.code==='Enter') gpBtns[9]=false; if(e.code==='ArrowUp') gpBtns[12]=false; if(e.code==='ArrowDown') gpBtns[13]=false; if(e.code==='ArrowLeft') gpBtns[14]=false; if(e.code==='ArrowRight') gpBtns[15]=false; updateKeys(); sendInput(); });
-function updateKeys(){ let x=(keys.has('KeyD')?1:0)-(keys.has('KeyA')?1:0); let y=(keys.has('KeyS')?1:0)-(keys.has('KeyW')?1:0); let rx=(keys.has('KeyH')?1:0)-(keys.has('KeyF')?1:0); let ry=(keys.has('KeyG')?1:0)-(keys.has('KeyT')?1:0); if(!touchStickActive){ gpAxes[0]=x; gpAxes[1]=y; } if(!touchRightActive){ gpAxes[2]=rx; gpAxes[3]=ry; } updateVisualGamepad(); }
+function updateKeys(){ let x=(keys.has('KeyD')?1:0)-(keys.has('KeyA')?1:0); let y=(keys.has('KeyS')?1:0)-(keys.has('KeyW')?1:0); let rx=(keys.has('KeyH')?1:0)-(keys.has('KeyF')?1:0); let ry=(keys.has('KeyG')?1:0)-(keys.has('KeyT')?1:0); if(!touchStickActive && !physStickActive){ gpAxes[0]=x; gpAxes[1]=y; } if(!touchRightActive && !physStickActive){ gpAxes[2]=rx; gpAxes[3]=ry; } updateVisualGamepad(); }
 setInterval(()=>{ try{
   if(!physOn) return;
+  const gps=navigator.getGamepads&&navigator.getGamepads(); const connected=[]; if(gps) for(let gi=0; gi<gps.length; gi++){ const g=gps[gi]; if(g && g.connected) connected.push(g); }
+  const ps0=document.getElementById('physStatus');
+  if(!connected.length){ if(ps0) ps0.textContent='Mando físico: ON — Sin mando físico conectado en esta PC. Conectá uno por USB/Bluetooth y movelo para que el navegador lo detecte.'; physStickActive=false; return; }
+  if(ps0) ps0.textContent='Mando físico conectado: '+connected.map(g=>String(g.id||'Mando').slice(0,32)).join(' · ').slice(0,120)+' — Solo se lee cuando estás jugando.';
   if(!myId) return;
   const isPlaying=(state.currentPlayers||[]).includes(myId); if(!isPlaying) return;
-  const gps=navigator.getGamepads&&navigator.getGamepads(); if(!gps) return;
-  let gp=null; for(const g of gps){ if(g && g.connected){ gp=g; break; } }
-  if(!gp){ return; }
+  let gp=connected[0]; if(!gp){ return; }
   const physAxes=[...gp.axes].slice(0,4); const physBtns=(gp.buttons||[]).map(b=>b.value||(b.pressed?1:0));
   const hasAny=physAxes.some(v=>Math.abs(v)>0.15)||physBtns.some(v=>v>0.5);
-  // Ejes: solo si el stick táctil no está activo, para no pisarlo
-  if(!touchStickActive){ gpAxes[0]=physAxes[0]||0; gpAxes[1]=physAxes[1]||0; }
-  if(!touchRightActive){ gpAxes[2]=physAxes[2]||0; gpAxes[3]=physAxes[3]||0; }
+  const wasPhysActive=physStickActive; physStickActive=physAxes.some(v=>Math.abs(v)>0.15);
+  if(wasPhysActive && !physStickActive){ try{updateKeys();}catch{} }
+  const kbLeft=keys.has('KeyW')||keys.has('KeyA')||keys.has('KeyS')||keys.has('KeyD');
+  const kbRight=keys.has('KeyH')||keys.has('KeyF')||keys.has('KeyG')||keys.has('KeyT');
+  // Ejes: solo si el stick táctil no está activo y el teclado no está pisando ese stick
+  if(!touchStickActive && !kbLeft){ gpAxes[0]=physAxes[0]||0; gpAxes[1]=physAxes[1]||0; }
+  if(!touchRightActive && !kbRight){ gpAxes[2]=physAxes[2]||0; gpAxes[3]=physAxes[3]||0; }
   // Botones: usar prev para soltar solo lo que el físico había apretado, no lo táctil/teclado
   if(!window._physPrev) window._physPrev=Array(16).fill(false);
   const prev=window._physPrev;
+  const KEY_FOR_BTN={0:['Space'],1:['KeyK','KeyJ','ShiftLeft','ShiftRight'],2:['KeyE'],3:['KeyQ'],4:['KeyZ','Digit1'],5:['KeyC','Digit3'],6:['KeyX','Digit2'],7:['KeyV','Digit4'],8:['KeyB'],9:['Enter'],12:['ArrowUp'],13:['ArrowDown'],14:['ArrowLeft'],15:['ArrowRight']};
   for(let i=0;i<16;i++){
     const nowPressed=physBtns[i]>0.5;
     if(nowPressed){ gpBtns[i]=true; prev[i]=true; }
-    else if(prev[i]){ // el físico lo soltó
-      // Solo soltar si no hay tecla/táctil que lo mantenga: si hay teclas, el keyup lo maneja; si hay táctil, el touch up lo maneja. Para no romper, soltar solo si keys está vacío y no hay stick táctil activo para ese botón
-      // En la práctica, el botón físico no comparte estado con el táctil, así que soltarlo es seguro
-      gpBtns[i]=false; prev[i]=false;
+    else if(prev[i]){ // el físico lo soltó: no soltar si el teclado o el táctil lo siguen manteniendo
+      prev[i]=false;
+      const need=KEY_FOR_BTN[i]||[];
+      if(need.some(k=>keys.has(k)) || touchHeldBtns.has(i)) continue;
+      gpBtns[i]=false;
     }
   }
   if(hasAny || gpAxes.some(v=>Math.abs(v)>0.05) || gpBtns.some(Boolean)){
     sendInput(); updateVisualGamepad();
   }
-  const ps=document.getElementById('physStatus'); if(ps) ps.textContent='Mando físico conectado: '+String(gp.id||'Mando').slice(0,40)+' — Solo ves tus pulsaciones.';
-}catch{} },100);;
+}catch{} },100);
+window.addEventListener('gamepadconnected',(e)=>{ try{ const ps=document.getElementById('physStatus'); if(ps && physOn) ps.textContent='Mando físico conectado: '+String(e.gamepad&&e.gamepad.id||'Mando').slice(0,40)+' — Solo se lee cuando estás jugando.'; }catch{} });
+window.addEventListener('gamepaddisconnected',(e)=>{ try{ const ps=document.getElementById('physStatus'); if(ps && physOn) ps.textContent='Mando físico desconectado. Conectá otro para seguir.'; }catch{} });
 
 try{ initTouch(); }catch{} connect(); setPlat('twitch');
 
