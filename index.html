@@ -473,16 +473,37 @@ function setPlat(p){
   else { inp.placeholder='tu_usuario'; document.getElementById('platHint').textContent='Kick: 3 a 25 caracteres'; }
   refreshAuthInfo();
 }
+let _syncTimer=null, _pingTimer=null;
+function requestSync(){ try{ if(ws && ws.readyState===1) ws.send(JSON.stringify({type:'sync'})); }catch{} }
+function startSyncTimers(){
+  try{ if(_syncTimer) clearInterval(_syncTimer); }catch{}
+  // FIX 3: si no esta en vivo, volver a pedir sync cada 3s. Asi no queda trabado en "no esta en vivo"
+  // si se perdio el broadcast justo al refrescar. Si ya esta en vivo, igual se pide cada 10s por si se perdio un cambio.
+  _syncTimer=setInterval(()=>{ if(!state.bridgeConnected) requestSync(); },3000);
+  try{ if(_pingTimer) clearInterval(_pingTimer); }catch{}
+  _pingTimer=setInterval(()=>{ try{ if(ws && ws.readyState===1) ws.send(JSON.stringify({type:'ping'})); }catch{} },20000);
+}
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden) requestSync(); });
 function connect(){
   ws=new WebSocket(WORKER_URL);
-  ws.onopen=()=>{ document.getElementById('status').textContent='Conectado'; try{ ws.send(JSON.stringify({type:'sync'})); }catch{} };
+  ws.onopen=()=>{ document.getElementById('status').textContent='Conectado'; try{ ws.send(JSON.stringify({type:'sync'})); }catch{} startSyncTimers(); };
   ws.onmessage=e=>{ try{
     const d=JSON.parse(e.data);
     if(d.type==='state'){ state=d; render(); }
     if(d.type==='joined'){ myId=d.id; myName=d.name; document.getElementById('joinError').textContent=''; if(d.restored) document.getElementById('joinError').textContent='Volviste a tu lugar (menos de 30s). Seguís jugando.'; showMain(); }
     if(d.type==='yourTurn'){ document.getElementById('heading').textContent='Tu turno - Jugador '+d.playerNumber; }
     if(d.type==='turnEnd'){ document.getElementById('heading').textContent='En cola'; }
-    if(d.type==='error'){ document.getElementById('joinError').textContent=d.message; }
+    if(d.type==='error'){
+      document.getElementById('joinError').textContent=d.message;
+      // FIX 1: si intento con otro nombre mientras estaba jugando, autocompletar el nombre exacto que tiene que poner
+      if(d.code==='WRONG_RECONNECT_NAME' && d.expectedName){
+        try{
+          if(d.expectedPlatform) setPlat(d.expectedPlatform);
+          const inp=document.getElementById('userInput'); if(inp) inp.value=d.expectedName;
+          refreshAuthInfo();
+        }catch{}
+      }
+    }
     if(d.type==='queueMessage'){ const el=document.getElementById('queueMessage'); el.textContent=d.message; el.classList.remove('hidden'); }
     if(d.type==='hostMessage'){ const el=document.getElementById('queueMessage'); el.textContent=d.message; el.classList.remove('hidden'); }
   }catch{} };
@@ -630,7 +651,19 @@ function join(){
   if(err){ document.getElementById('joinError').textContent=err; return; }
   if(!document.getElementById('terms').checked){ document.getElementById('joinError').textContent='Tenés que aceptar las reglas'; return; }
   if(myId){ document.getElementById('joinError').textContent='Ya estás en la cola'; return; }
-  if(!state.bridgeConnected){ document.getElementById('joinError').textContent='El control todavía no está en vivo. Esperá a que el streamer lo inicie.'; return; }
+  if(!state.bridgeConnected){
+    // FIX 3: el estado local puede estar viejo si se perdio el broadcast al refrescar.
+    // Antes de bloquear, pedir sync y chequear /health. Si el Worker dice que el puente esta conectado, seguir.
+    document.getElementById('joinError').textContent='Revisando si está en vivo…';
+    requestSync();
+    try{
+      fetch(workerBase()+'/health').then(r=>r.json()).then(j=>{
+        if(j && j.bridgeConnected){ state.bridgeConnected=true; render(); document.getElementById('joinError').textContent=''; join(); }
+        else document.getElementById('joinError').textContent='El control todavía no está en vivo. Esperá a que el streamer lo inicie.';
+      }).catch(()=>{ document.getElementById('joinError').textContent='El control todavía no está en vivo. Esperá a que el streamer lo inicie.'; });
+    }catch{ document.getElementById('joinError').textContent='El control todavía no está en vivo. Esperá a que el streamer lo inicie.'; }
+    return;
+  }
   if(!ws||ws.readyState!==1){ document.getElementById('joinError').textContent='Todavía no conectado, esperá un segundo y probá de nuevo'; return; }
   const name=formatHandle(platform, raw);
   // SIN redirect. Directo por WebSocket, igual para Twitch, Kick y YouTube.
